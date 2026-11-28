@@ -28,8 +28,9 @@ static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translu
 
 #pragma mark - Filtrage des vues
 
-// Seules les vues définies par Instagram sont touchées (binaire principal ou FBSharedFramework).
-// Les classes UIKit, les blurs, le Liquid Glass et les médias sont exclus.
+// Vues recolorables : classes d'Instagram (app + frameworks embarqués) ET conteneurs UIKit publics
+// (UIView, UIScrollView, UICollectionView, UITableView...), car la plupart des fonds d'écran
+// sont posés sur ces classes standard. Exclus : privés UIKit, clavier, blurs, médias, Liquid Glass.
 - (BOOL)isRemappableViewClass:(Class)cls {
     NSString *name = NSStringFromClass(cls);
     [_lock lock];
@@ -39,18 +40,22 @@ static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translu
 
     BOOL ok = NO;
     NSBundle *b = [NSBundle bundleForClass:cls];
-    NSString *bid = b.bundleIdentifier ?: @"";
-    BOOL fromInstagram = (b == NSBundle.mainBundle) || [b.bundlePath containsString:@"FBSharedFramework"];
-    (void)bid;
-    if (fromInstagram &&
+    BOOL inApp = [b.bundlePath hasPrefix:NSBundle.mainBundle.bundlePath];
+    BOOL publicUIKit = [name hasPrefix:@"UI"] && ![name hasPrefix:@"_"];
+    if ((inApp || publicUIKit) &&
         ![cls isSubclassOfClass:[UIVisualEffectView class]] &&
         ![cls isSubclassOfClass:[UIImageView class]] &&
-        ![cls isSubclassOfClass:[UILabel class]] &&
-        [name rangeOfString:@"Glass" options:NSCaseInsensitiveSearch].location == NSNotFound &&
-        [name rangeOfString:@"Blur"  options:NSCaseInsensitiveSearch].location == NSNotFound &&
-        [name rangeOfString:@"Video" options:NSCaseInsensitiveSearch].location == NSNotFound &&
-        [name rangeOfString:@"Camera" options:NSCaseInsensitiveSearch].location == NSNotFound) {
+        ![cls isSubclassOfClass:[UILabel class]]) {
+        static NSArray<NSString *> *bad;
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+            bad = @[@"Glass", @"Blur", @"Video", @"Camera", @"Keyboard", @"UIKB",
+                    @"InputView", @"InputSet", @"StatusBar", @"RemoteKey", @"TextEffects"];
+        });
         ok = YES;
+        for (NSString *k in bad) {
+            if ([name rangeOfString:k options:NSCaseInsensitiveSearch].location != NSNotFound) { ok = NO; break; }
+        }
     }
     [_lock lock];
     _classCache[name] = @(ok);
