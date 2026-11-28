@@ -1,0 +1,40 @@
+name: Build InstaBlack
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer les dépendances
+        run: brew install ldid make dpkg
+
+      - name: Installer Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Installer les SDK iOS
+        run: |
+          git clone --depth=1 https://github.com/theos/sdks.git "$HOME/theos-sdks"
+          cp -R "$HOME/theos-sdks/"*.sdk "$HOME/theos/sdks/" || true
+
+      - name: Compiler
+        run: make package FINALPACKAGE=1
+
+      - name: Récupérer la dylib
+        run: |
+          mkdir -p out
+          find .theos/obj -name 'InstaBlack.dylib' -exec cp {} out/ \;
+          cp packages/*.deb out/ 2>/dev/null || true
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InstaBlack
+          path: out/
