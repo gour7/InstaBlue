@@ -5,9 +5,12 @@
 static const CGFloat kMaxBrightness = 0.20;   // ex. #121212, #1C1C1E, #262626
 static const CGFloat kMaxChroma     = 0.06;   // exclut les couleurs vives / teintées
 static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translucides
+static const CGFloat kBubbleGray    = 0.11;   // bulles de DM reçues : ~#1C1C1C (0 = noir, 1 = blanc)
+static const CGFloat kEpsilon       = 0.004;
 
 @implementation OLEDManager {
-    NSMutableDictionary<NSString *, NSNumber *> *_classCache; // classe -> recolorable ?
+    NSMutableDictionary<NSString *, NSNumber *> *_classCache;   // classe -> recolorable ?
+    NSMutableDictionary<NSString *, NSNumber *> *_bubbleCache;  // classe -> bulle de DM ?
     NSLock *_lock;
 }
 
@@ -21,6 +24,7 @@ static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translu
 - (instancetype)init {
     if ((self = [super init])) {
         _classCache = [NSMutableDictionary new];
+        _bubbleCache = [NSMutableDictionary new];
         _lock = [NSLock new];
     }
     return self;
@@ -28,9 +32,8 @@ static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translu
 
 #pragma mark - Filtrage des vues
 
-// Vues recolorables : classes d'Instagram (app + frameworks embarqués) ET conteneurs UIKit publics
-// (UIView, UIScrollView, UICollectionView, UITableView...), car la plupart des fonds d'écran
-// sont posés sur ces classes standard. Exclus : privés UIKit, clavier, blurs, médias, Liquid Glass.
+// Vues recolorables : classes d'Instagram (app + frameworks embarqués) ET conteneurs UIKit publics.
+// Exclus : privés UIKit, clavier, blurs, médias, Liquid Glass.
 - (BOOL)isRemappableViewClass:(Class)cls {
     NSString *name = NSStringFromClass(cls);
     [_lock lock];
@@ -63,9 +66,34 @@ static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translu
     return ok;
 }
 
+// Bulle de message de DM : classe IGDirect…Bubble… (la vue elle-même ou l'un de ses 2 parents).
+- (BOOL)isDirectBubbleClass:(Class)cls {
+    NSString *name = NSStringFromClass(cls);
+    [_lock lock];
+    NSNumber *cached = _bubbleCache[name];
+    [_lock unlock];
+    if (cached) return cached.boolValue;
+    BOOL yes = [name hasPrefix:@"IGDirect"] &&
+               [name rangeOfString:@"Bubble"].location != NSNotFound &&
+               [name rangeOfString:@"Mask"].location == NSNotFound;
+    [_lock lock];
+    _bubbleCache[name] = @(yes);
+    [_lock unlock];
+    return yes;
+}
+
+- (BOOL)isInDirectBubble:(UIView *)view {
+    UIView *v = view;
+    for (int i = 0; v && i < 3; i++, v = v.superview) {
+        if ([self isDirectBubbleClass:[v class]]) return YES;
+    }
+    return NO;
+}
+
 #pragma mark - Calcul de la couleur
 
-static BOOL IBIsDarkNeutral(UIColor *c, CGFloat *outAlpha) {
+// Fond sombre quasi neutre, et pas déjà (à epsilon près) à la valeur cible.
+static BOOL IBNeedsRemap(UIColor *c, CGFloat target) {
     CGFloat r = 0, g = 0, b = 0, a = 0;
     if (![c getRed:&r green:&g blue:&b alpha:&a]) {
         CGFloat w = 0;
@@ -73,10 +101,10 @@ static BOOL IBIsDarkNeutral(UIColor *c, CGFloat *outAlpha) {
         r = g = b = w;
     }
     CGFloat mx = MAX(r, MAX(g, b)), mn = MIN(r, MIN(g, b));
-    if (outAlpha) *outAlpha = a;
     if (a < kMinAlpha) return NO;
-    if (mx == 0) return NO;                 // déjà #000000 : rien à faire (idempotence)
-    return (mx <= kMaxBrightness) && ((mx - mn) <= kMaxChroma);
+    if (mx > kMaxBrightness || (mx - mn) > kMaxChroma) return NO;
+    if (fabs(mx - target) < kEpsilon && (mx - mn) < kEpsilon) return NO;   // idempotence
+    return YES;
 }
 
 // Garde anti-boucle : un setBackgroundColor: déclenché depuis notre propre code est ignoré.
@@ -90,13 +118,15 @@ static __thread BOOL sInside = NO;
     sInside = YES;
     UIColor *result = nil;
     @try {
+        CGFloat target = (IBPreferences.dmTheme && [self isInDirectBubble:view]) ? kBubbleGray : 0.0;
         UITraitCollection *dark = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark];
         UIColor *darkResolved = [color resolvedColorWithTraitCollection:dark];
-        if (IBIsDarkNeutral(darkResolved, NULL)) {
-            // Noir en sombre, couleur d'origine en clair (si le mode sombre n'est pas forcé).
+        if (IBNeedsRemap(darkResolved, target)) {
+            UIColor *darkTarget = [UIColor colorWithWhite:target alpha:1.0];
+            // Cible en sombre, couleur d'origine en clair (si le mode sombre n'est pas forcé).
             result = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *tc) {
                 return (tc.userInterfaceStyle == UIUserInterfaceStyleDark)
-                    ? UIColor.blackColor
+                    ? darkTarget
                     : [color resolvedColorWithTraitCollection:tc];
             }];
         }
@@ -105,6 +135,13 @@ static __thread BOOL sInside = NO;
     }
     sInside = NO;
     return result;
+}
+
+- (void)refreshBackgroundsInTree:(UIView *)root depth:(NSInteger)depth {
+    if (!root || depth < 0) return;
+    UIColor *c = root.backgroundColor;
+    if (c) root.backgroundColor = c;   // repasse par le hook setBackgroundColor:
+    for (UIView *s in root.subviews) [self refreshBackgroundsInTree:s depth:depth - 1];
 }
 
 #pragma mark - Mode sombre forcé
