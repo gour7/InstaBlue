@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# Un seul build par branche : un nouveau commit annule le build devenu obsolète.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   # Versions figées : une mise à jour de Theos ou des SDK ne peut plus casser le build.
   THEOS_COMMIT: 8167f59de02fd32cf45b16bfcb1330dfa5c9974c
