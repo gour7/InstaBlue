@@ -1,18 +1,18 @@
-// InstaOledDump — dylib de diagnostic (à ne pas garder installée).
+// InstaOledDump — diagnostic dylib for InstaOled (do not keep it installed).
 //
-// 1. Au lancement d'Instagram : liste les classes liées aux couleurs / au thème
-//    (avec méthodes et propriétés) + la liste complète des classes d'Instagram,
-//    puis ouvre le menu de partage avec le fichier .txt.
-// 2. Appui long à 3 doigts : dump de l'écran affiché (arbre des vues + couleurs de fond),
-//    pour repérer les zones qui restent grises.
+// 1. When Instagram launches: lists the classes related to colors, theme, tab bar, glass and
+//    internal switches (with methods and properties) plus the full list of Instagram's classes,
+//    then opens the share sheet with the .txt file.
+// 2. Three-finger long press: dumps the current screen (view tree + background colors),
+//    to find the areas that are still gray.
 //
-// Les fichiers sont aussi enregistrés dans Documents/InstaOledDump/.
+// Files are also saved in Documents/InstaOledDump/.
 
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import <dlfcn.h>
 
-#pragma mark - Utilitaires
+#pragma mark - Helpers
 
 static NSString *IODDir(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
@@ -68,7 +68,7 @@ static NSString *IODWrite(NSString *name, NSString *text) {
     return path;
 }
 
-#pragma mark - Dump des classes
+#pragma mark - Class dump
 
 static BOOL IODIsInteresting(NSString *name) {
     static NSArray<NSString *> *keys;
@@ -76,9 +76,9 @@ static BOOL IODIsInteresting(NSString *name) {
     dispatch_once(&once, ^{
         keys = @[@"Color", @"Colour", @"Theme", @"Palette", @"Appearance", @"DarkMode",
                  @"Dark", @"Background", @"Semantic", @"Token", @"IGDS",
-                 // Barre d'onglets, Liquid Glass et réglages internes (expériences / gating)
+                 // Tab bar, Liquid Glass and internal switches (experiments / gating)
                  @"TabBar", @"Glass", @"Chrome", @"Experiment", @"Gating", @"LauncherConfig",
-                 // Espace Comptes Meta (FOA / CDS / FDS)
+                 // Meta Accounts Center (FOA / CDS / FDS)
                  @"FOA", @"CDS", @"FDS"];
     });
     for (NSString *k in keys)
@@ -119,7 +119,7 @@ static NSString *IODDumpClasses(void) {
     NSMutableArray<NSString *> *interesting = [NSMutableArray array];
     NSMutableString *images = [NSMutableString string];
 
-    // Toutes les images (binaire principal + frameworks embarqués) de l'app.
+    // Every image of the app (main binary + embedded frameworks).
     unsigned int ni = 0;
     const char **imgs = objc_copyImageNames(&ni);
     for (unsigned int i = 0; i < ni; i++) {
@@ -142,22 +142,22 @@ static NSString *IODDumpClasses(void) {
 
     [out appendFormat:@"InstaOledDump — classes\nInstagram %@ — iOS %@ — %@\n\n",
         IODAppVersion(), UIDevice.currentDevice.systemVersion, [NSDate date]];
-    [out appendFormat:@"Images de l'app :\n%@\n", images];
-    [out appendFormat:@"%lu classes au total, %lu liées aux couleurs/thème.\n",
+    [out appendFormat:@"App images:\n%@\n", images];
+    [out appendFormat:@"%lu classes in total, %lu matched.\n",
         (unsigned long)all.count, (unsigned long)interesting.count];
 
-    [out appendString:@"\n==================== CLASSES COULEURS / THÈME ====================\n"];
+    [out appendString:@"\n==================== MATCHED CLASSES ====================\n"];
     for (NSString *n in interesting) {
         Class c = NSClassFromString(n);
         if (c) IODAppendClass(out, c);
     }
 
-    [out appendString:@"\n==================== TOUTES LES CLASSES ====================\n"];
+    [out appendString:@"\n==================== ALL CLASSES ====================\n"];
     for (NSString *n in all) [out appendFormat:@"%@\n", n];
     return out;
 }
 
-#pragma mark - Dump de l'écran
+#pragma mark - Screen dump
 
 static NSString *IODHex(CGColorRef c) {
     if (!c) return @"-";
@@ -181,7 +181,7 @@ static void IODAppendView(NSMutableString *out, UIView *v, int depth) {
         f.origin.x, f.origin.y, f.size.width, f.size.height,
         v.hidden ? @" HIDDEN" : @"",
         IODHex(v.backgroundColor.CGColor), IODHex(v.layer.backgroundColor)];
-    // Sous-calques sans vue (fonds dessinés directement sur un CALayer).
+    // View-less sublayers (backgrounds drawn directly on a CALayer).
     for (CALayer *l in v.layer.sublayers) {
         if ([l.delegate isKindOfClass:[UIView class]] || !l.backgroundColor) continue;
         [out appendFormat:@"%@  · CALayer %s  bg=%@\n", indent, class_getName(object_getClass(l)), IODHex(l.backgroundColor)];
@@ -192,20 +192,20 @@ static void IODAppendView(NSMutableString *out, UIView *v, int depth) {
 static void IODDumpScreen(void) {
     NSMutableString *out = [NSMutableString string];
     UIViewController *top = IODTopController();
-    [out appendFormat:@"InstaOledDump — écran\nInstagram %@ — iOS %@\nContrôleur affiché : %s\n\n",
+    [out appendFormat:@"InstaOledDump — screen\nInstagram %@ — iOS %@\nVisible controller: %s\n\n",
         IODAppVersion(), UIDevice.currentDevice.systemVersion, top ? class_getName(object_getClass(top)) : "?"];
     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
         if (![s isKindOfClass:[UIWindowScene class]]) continue;
         for (UIWindow *w in ((UIWindowScene *)s).windows) {
             if (w.hidden) continue;
-            [out appendFormat:@"\n===== Fenêtre %s =====\n", class_getName(object_getClass(w))];
+            [out appendFormat:@"\n===== Window %s =====\n", class_getName(object_getClass(w))];
             IODAppendView(out, w, 0);
         }
     }
-    IODShare(IODWrite(@"ecran", out));
+    IODShare(IODWrite(@"screen", out));
 }
 
-#pragma mark - Geste et démarrage
+#pragma mark - Gesture and startup
 
 @interface IODGesture : NSObject
 @end
@@ -240,7 +240,7 @@ __attribute__((constructor)) static void IODInit(void) {
         IODInstallGesture();
         static dispatch_once_t once;
         dispatch_once(&once, ^{
-            // Laisse Instagram finir de charger ses frameworks avant de lister les classes.
+            // Let Instagram finish loading its frameworks before listing classes.
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC),
                            dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
                 NSString *path = IODWrite(@"classes", IODDumpClasses());
