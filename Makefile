@@ -5,7 +5,7 @@ INSTALL_TARGET_PROCESSES = Instagram
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = InstaOled
-InstaOled_FILES = Tweak.x Hooks/Messages.x OLEDManager.m
+InstaOled_FILES = Tweak.x Hooks/Messages.x Hooks/Palette.x OLEDManager.m
 InstaOled_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-function
 InstaOled_FRAMEWORKS = UIKit Foundation QuartzCore
 # Hooks via le runtime ObjC : la dylib ne dépend pas de CydiaSubstrate/ElleKit,
