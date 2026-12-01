@@ -98,7 +98,7 @@ Download the files from the [latest release](https://github.com/userinda12/Insta
 Install the `.deb` that matches your jailbreak with your package manager (Sileo, Zebra…) or
 `dpkg -i`, then restart Instagram.
 
-> **Upgrading from InstaBlue, InstaNoLG or InstaBlack?** On a jailbreak, the InstaBlue package
+> **Upgrading from InstaOled, InstaNoLG or InstaBlack?** On a jailbreak, the InstaBlue package
 > replaces them automatically. When sideloading, remove the old dylib from the IPA: InstaBlue
 > includes everything.
 
