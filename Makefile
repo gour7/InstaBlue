@@ -17,10 +17,13 @@ InstaOled_FILES = \
 
 IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
 
-InstaOled_CFLAGS = -fobjc-arc -fvisibility=hidden -Wno-deprecated-declarations -Wno-unused-function \
+InstaOled_CFLAGS = -fobjc-arc -fno-modules -fvisibility=hidden -Wno-deprecated-declarations -Wno-unused-function \
 	-DIO_VERSION='"$(IO_VERSION)"'
 InstaOled_LDFLAGS = -Wl,-dead_strip
 InstaOled_FRAMEWORKS = UIKit Foundation QuartzCore
+
+# Clang modules are off: parallel builds could race on the shared module cache ("signature
+# mismatch"), and the sources only use #import.
 
 # Hooks go through the Objective-C runtime: the dylib does not depend on CydiaSubstrate or
 # ElleKit, so it can be injected straight into a decrypted IPA (Feather, Sideloadly, Esign…).

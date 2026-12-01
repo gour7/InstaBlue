@@ -5,7 +5,7 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = InstaOledDump
 InstaOledDump_FILES = Dump.m
-InstaOledDump_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
+InstaOledDump_CFLAGS = -fobjc-arc -fno-modules -Wno-deprecated-declarations
 InstaOledDump_FRAMEWORKS = UIKit Foundation
 InstaOledDump_LOGOS_DEFAULT_GENERATOR = internal
 
