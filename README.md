@@ -19,7 +19,7 @@ Télécharger la dernière version dans **Releases** (ou l'artefact `InstaOled` 
 
 ## Compilation
 
-GitHub Actions compile à chaque push (Theos et SDK iOS 16.5 en version figée).
+GitHub Actions compile à chaque push, sous Linux (Theos, toolchain iOS et SDK iOS 16.5 en version figée). Dylib arm64.
 Pour publier une release : changer `Version:` dans `control`, puis pousser un tag `vX.Y.Z` (ou lancer le workflow à la main).
 
 En local : `./build.sh` (Theos requis, `THEOS` défini).

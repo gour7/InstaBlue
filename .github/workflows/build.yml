@@ -15,19 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Versions figées : une mise à jour de Theos ou des SDK ne peut plus casser le build.
+  # Versions figées : une mise à jour de Theos, du SDK ou de la toolchain ne peut plus casser le build.
   THEOS_COMMIT: 8167f59de02fd32cf45b16bfcb1330dfa5c9974c
   SDKS_COMMIT: 0222fd5413cf4b9af096f37b4621afa2688572f7
   SDK_NAME: iPhoneOS16.5.sdk
+  TOOLCHAIN_URL: https://github.com/L1ghtmann/llvm-project/releases/download/test-210562a/iOSToolchain-x86_64.tar.xz
+  LDID_URL: https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Linux : runners toujours disponibles (les runners macOS sont souvent saturés).
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Installer les dépendances
-        run: brew install ldid make dpkg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fakeroot rsync libxml2
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/ldid" "$LDID_URL"
+          chmod +x "$HOME/bin/ldid"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
 
       - name: Installer Theos (version figée)
         run: |
@@ -35,14 +44,19 @@ jobs:
           git -C "$HOME/theos" checkout -q "$THEOS_COMMIT"
           git -C "$HOME/theos" submodule update --init --recursive
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
-          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+
+      - name: Installer la toolchain iOS
+        run: |
+          mkdir -p "$THEOS/toolchain"
+          curl -fsSL "$TOOLCHAIN_URL" | tar -xJ -C "$THEOS/toolchain"
+          "$THEOS/toolchain/linux/iphone/bin/clang" --version
 
       - name: Installer le SDK iOS (version figée)
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/theos/sdks.git "$HOME/theos-sdks"
           git -C "$HOME/theos-sdks" sparse-checkout set "$SDK_NAME"
           git -C "$HOME/theos-sdks" checkout -q "$SDKS_COMMIT"
-          cp -R "$HOME/theos-sdks/$SDK_NAME" "$HOME/theos/sdks/"
+          cp -R "$HOME/theos-sdks/$SDK_NAME" "$THEOS/sdks/"
 
       - name: Lire la version
         run: echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
@@ -53,10 +67,10 @@ jobs:
       - name: Récupérer la dylib
         run: |
           mkdir -p out
-          cp "$(find .theos/obj -name 'InstaOled.dylib' | head -1)" "out/InstaOled_${VERSION}.dylib"
+          cp .theos/obj/InstaOled.dylib "out/InstaOled_${VERSION}.dylib"
           cp packages/*.deb out/
-          lipo -info out/*.dylib
-          otool -L out/*.dylib
+          file out/*.dylib
+          "$THEOS/toolchain/linux/iphone/bin/otool" -L out/*.dylib
 
       - name: Compiler (rootful)
         run: |

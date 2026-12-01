@@ -1,5 +1,5 @@
 export TARGET := iphone:clang:16.5:14.0
-export ARCHS = arm64 arm64e
+export ARCHS = arm64
 INSTALL_TARGET_PROCESSES = Instagram
 
 include $(THEOS)/makefiles/common.mk
