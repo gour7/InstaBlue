@@ -1,4 +1,4 @@
-// Four quick taps on the Home tab open the InstaOled menu.
+// Four quick taps on the Home tab open the InstaBlue menu.
 //
 // Instagram's tab bar classes change between builds, so the Home tab is found structurally:
 // the touched view sits inside a short "…TabBar…" view at the bottom of the window, and the

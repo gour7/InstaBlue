@@ -4,7 +4,7 @@
 #define IO_VERSION "dev"
 #endif
 
-static NSString *const kSuite     = @"com.instaoled.safemode";
+static NSString *const kSuite     = @"com.instablue.safemode";
 static NSString *const kVersion   = @"version";
 static NSString *const kCrashes   = @"earlyCrashes";
 static NSString *const kLaunching = @"launching";

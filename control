@@ -1,9 +1,11 @@
-Package: com.instaoled.tweak
-Name: InstaOled
-Version: 2.0.0
+Package: com.instablue.tweak
+Name: InstaBlue
+Version: 3.0.0
 Architecture: iphoneos-arm
-Description: Pure black (OLED) theme and Liquid Glass off for Instagram
-Maintainer: InstaOled
-Author: InstaOled
+Description: Pure black theme, Liquid Glass off and quality-of-life tweaks for Instagram
+Maintainer: InstaBlue
+Author: InstaBlue
 Section: Tweaks
 Depends: mobilesubstrate
+Conflicts: com.instaoled.tweak, com.instanolg.tweak, com.instaoled.noglass, com.instablack.tweak
+Replaces: com.instaoled.tweak, com.instanolg.tweak, com.instaoled.noglass, com.instablack.tweak

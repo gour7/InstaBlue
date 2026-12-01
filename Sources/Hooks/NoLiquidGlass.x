@@ -1,4 +1,4 @@
-// Liquid Glass off — part of InstaOled. Turns off Liquid Glass in Instagram.
+// Liquid Glass off — part of InstaBlue. Turns off Liquid Glass in Instagram.
 //
 // Three layers, from the broadest to the most specific:
 //  1. System: opts the app into the pre-Liquid Glass design (UIDesignRequiresCompatibility),
@@ -11,6 +11,7 @@
 #import <objc/runtime.h>
 #import <mach-o/dyld.h>
 #import "../Core/SafeMode.h"
+#import "../Core/Prefs.h"
 #import "../Core/Mods.h"
 
 static NSString *const kCompatKey = @"UIDesignRequiresCompatibility";
@@ -122,7 +123,7 @@ static NSUInteger IOPatchInstagramSwitches(void) {
         free(names);
     }
     free(images);
-    NSLog(@"[InstaOled] %lu Liquid Glass switches turned off", (unsigned long)patched);
+    NSLog(@"[InstaBlue] %lu Liquid Glass switches turned off", (unsigned long)patched);
     return patched;
 }
 
@@ -131,6 +132,7 @@ static NSUInteger IOPatchInstagramSwitches(void) {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         IOSafeLevel safe = IOSafeModeLevel();
         if (safe == IOSafeLevelDisabled) return;
+        if (!IOPrefGet(IOPrefNoGlass)) return;
 
         sGlassEffect          = objc_getClass("UIGlassEffect");
         sGlassContainerEffect = objc_getClass("UIGlassContainerEffect");

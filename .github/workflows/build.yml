@@ -68,7 +68,7 @@ jobs:
       - name: Collect dylib
         run: |
           mkdir -p out
-          cp .theos/obj/InstaOled.dylib "out/InstaOled_${VERSION}.dylib"
+          cp .theos/obj/InstaBlue.dylib "out/InstaBlue_${VERSION}.dylib"
           cp packages/*.deb out/
           file out/*.dylib
           "$THEOS/toolchain/linux/iphone/bin/otool" -L out/*.dylib
@@ -82,7 +82,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: InstaOled
+          name: InstaBlue
           path: out/
 
       # Releases: on a v* tag, on main, or on manual runs.
@@ -93,14 +93,14 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaOled $VERSION" \
-              --notes "Pure black (OLED) theme and Liquid Glass off for Instagram, in a single dylib.
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaBlue $VERSION" \
+              --notes "Pure black theme, Liquid Glass off and quality-of-life tweaks for Instagram, in a single dylib.
 
           | File | Use |
           |---|---|
-          | \`InstaOled_${VERSION}.dylib\` | Sideloading: inject into a decrypted IPA (Feather, Sideloadly, Esign…). No Substrate/ElleKit needed. |
-          | \`com.instaoled.tweak_${VERSION}_iphoneos-arm64.deb\` | Rootless jailbreak (Dopamine, palera1n rootless) |
-          | \`com.instaoled.tweak_${VERSION}_iphoneos-arm.deb\` | Rootful jailbreak |
+          | \`InstaBlue_${VERSION}.dylib\` | Sideloading: inject into a decrypted IPA (Feather, Sideloadly, Esign…). No Substrate/ElleKit needed. |
+          | \`com.instablue.tweak_${VERSION}_iphoneos-arm64.deb\` | Rootless jailbreak (Dopamine, palera1n rootless) |
+          | \`com.instablue.tweak_${VERSION}_iphoneos-arm.deb\` | Rootful jailbreak |
 
           See the README for details."
           fi

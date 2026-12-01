@@ -1,27 +1,43 @@
 #import "ModsMenu.h"
 #import "../Core/Mods.h"
+#import "../Core/Prefs.h"
+#import "../Core/Extras.h"
 #import "../Core/SafeMode.h"
-#import <mach-o/dyld.h>
 
 #ifndef IO_VERSION
 #define IO_VERSION "dev"
 #endif
 
-static NSString *const kRepoURL  = @"https://github.com/userinda12/InstaOled";
+static NSString *const kRepoURL = @"https://github.com/userinda12/InstaBlue";
 // Instagram version the color values were measured on.
 static NSString *const kTestedInstagram = @"457.";
 
-typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount };
+typedef NS_ENUM(NSInteger, IOSection) {
+    IOSectionStatus, IOSectionFeatures, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount
+};
+
+static NSString *IOInstagramVersion(void) {
+    return NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"?";
+}
+
+static NSString *IOSafeModeText(void) {
+    switch (IOSafeModeLevel()) {
+        case IOSafeLevelNormal:   return @"Normal";
+        case IOSafeLevelNoRisky:  return @"Reduced (crash protection)";
+        case IOSafeLevelDisabled: return @"Disabled (crash protection)";
+    }
+    return @"?";
+}
 
 @interface IOModsMenuController : UITableViewController
 @end
 
-@implementation IOModsMenuController
+@implementation IOModsMenuController {
+    BOOL _restartNeeded;
+}
 
 - (instancetype)init {
-    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
-        self.title = @"InstaOled";
-    }
+    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) self.title = @"InstaBlue";
     return self;
 }
 
@@ -35,106 +51,55 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionTheme, IOSecti
 
 - (void)close { [self dismissViewControllerAnimated:YES completion:nil]; }
 
+#pragma mark Table structure
+
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return IOSectionCount; }
 
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)section {
     switch (section) {
-        case IOSectionStatus:     return 3;
-        case IOSectionTheme:      return IOModFirstGlass;
-        case IOSectionGlass:      return IOModCount - IOModFirstGlass;
-        case IOSectionCredits:    return 3;
-        default:                  return 0;
+        case IOSectionStatus:   return 3;
+        case IOSectionFeatures: return IOPrefCount;
+        case IOSectionTheme:    return IOModFirstGlass;
+        case IOSectionGlass:    return IOModCount - IOModFirstGlass;
+        case IOSectionCredits:  return 3;
+        default:                return 0;
     }
 }
 
 - (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)section {
     switch (section) {
-        case IOSectionStatus:     return @"Status";
-        case IOSectionTheme:      return @"Black theme";
-        case IOSectionGlass:      return @"Liquid Glass off";
-        case IOSectionCredits:    return @"Credits";
-        default:                  return nil;
+        case IOSectionStatus:   return @"Status";
+        case IOSectionFeatures: return @"Features";
+        case IOSectionTheme:    return @"Black theme · active hooks";
+        case IOSectionGlass:    return @"Liquid Glass off · active hooks";
+        case IOSectionCredits:  return @"Credits";
+        default:                return nil;
     }
 }
 
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)section {
-    if (section == IOSectionCredits)
-        return @"InstaOled is an independent project, not affiliated with Instagram or Meta.";
-    if (section == IOSectionStatus) {
-        NSString *ig = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"";
-        if (![ig hasPrefix:kTestedInstagram])
-            return @"This Instagram version has not been tested with InstaOled: some screens may stay gray.";
-        return nil;
+    switch (section) {
+        case IOSectionStatus:
+            return [IOInstagramVersion() hasPrefix:kTestedInstagram] ? nil
+                : @"This Instagram version has not been tested with InstaBlue: some screens may stay gray.";
+        case IOSectionFeatures:
+            return _restartNeeded ? @"Restart Instagram to apply the black theme and Liquid Glass changes."
+                                  : @"Black theme and Liquid Glass changes apply after restarting Instagram.";
+        case IOSectionCredits:
+            return @"InstaBlue is an independent project, not affiliated with Instagram, Meta or Apple.\n"
+                    "Tap Home four times to open this menu.";
+        default:
+            return nil;
     }
-    if (section == IOSectionGlass)
-        return @"Tap Home four times to open this menu.";
-    return nil;
 }
 
-static NSString *IOSafeModeText(void) {
-    switch (IOSafeModeLevel()) {
-        case IOSafeLevelNormal:   return @"Normal";
-        case IOSafeLevelNoRisky:  return @"Reduced (crash protection)";
-        case IOSafeLevelDisabled: return @"Disabled (crash protection)";
-    }
-    return @"?";
-}
+#pragma mark Cells
 
-- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+- (UITableViewCell *)cellWithStyle:(UITableViewCellStyle)style {
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:style reuseIdentifier:nil];
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
     cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     cell.detailTextLabel.numberOfLines = 0;
-
-    switch (ip.section) {
-        case IOSectionStatus: {
-            cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
-            cell.selectionStyle = UITableViewCellSelectionStyleNone;
-            if (ip.row == 0) {
-                cell.textLabel.text = @"Version";
-                cell.detailTextLabel.text = @IO_VERSION;
-            } else if (ip.row == 1) {
-                NSString *ig = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"?";
-                BOOL tested = [ig hasPrefix:kTestedInstagram];
-                cell.textLabel.text = @"Instagram";
-                cell.detailTextLabel.text = tested ? [ig stringByAppendingString:@" · tested"]
-                                                   : [ig stringByAppendingString:@" · untested"];
-                cell.detailTextLabel.textColor = tested ? UIColor.systemGreenColor : UIColor.systemOrangeColor;
-            } else {
-                cell.textLabel.text = @"Safe mode";
-                cell.detailTextLabel.text = IOSafeModeText();
-                cell.detailTextLabel.textColor = IOSafeModeLevel() == IOSafeLevelNormal
-                    ? UIColor.systemGreenColor : UIColor.systemOrangeColor;
-            }
-            break;
-        }
-        case IOSectionTheme:
-        case IOSectionGlass: {
-            IOMod mod = (IOMod)(ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
-            BOOL on = IOModIsActive(mod);
-            cell.textLabel.text = IOModTitle(mod);
-            cell.detailTextLabel.text = IOModDetail(mod);
-            cell.textLabel.textColor = on ? UIColor.labelColor : UIColor.tertiaryLabelColor;
-            [self setStatusIcon:on cell:cell];
-            break;
-        }
-        case IOSectionCredits: {
-            if (ip.row == 0) {
-                cell.textLabel.text = @"InstaOled";
-                cell.detailTextLabel.text = @"Pure black theme and Liquid Glass off for Instagram";
-            } else if (ip.row == 1) {
-                cell.textLabel.text = @"Made by userinda12";
-                cell.detailTextLabel.text = @"Built with Theos and Logos";
-            } else {
-                cell.textLabel.text = @"Source code on GitHub";
-                cell.textLabel.textColor = UIColor.systemBlueColor;
-                cell.detailTextLabel.text = @"github.com/userinda12/InstaOled";
-                cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-                cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-            }
-            break;
-        }
-    }
     return cell;
 }
 
@@ -145,11 +110,84 @@ static NSString *IOSafeModeText(void) {
     cell.accessoryView = icon;
 }
 
+- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+    switch (ip.section) {
+        case IOSectionStatus: {
+            UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleValue1];
+            if (ip.row == 0) {
+                cell.textLabel.text = @"Version";
+                cell.detailTextLabel.text = @IO_VERSION;
+            } else if (ip.row == 1) {
+                BOOL tested = [IOInstagramVersion() hasPrefix:kTestedInstagram];
+                cell.textLabel.text = @"Instagram";
+                cell.detailTextLabel.text = [IOInstagramVersion() stringByAppendingString:tested ? @" · tested" : @" · untested"];
+                cell.detailTextLabel.textColor = tested ? UIColor.systemGreenColor : UIColor.systemOrangeColor;
+            } else {
+                cell.textLabel.text = @"Safe mode";
+                cell.detailTextLabel.text = IOSafeModeText();
+                cell.detailTextLabel.textColor = IOSafeModeLevel() == IOSafeLevelNormal
+                    ? UIColor.systemGreenColor : UIColor.systemOrangeColor;
+            }
+            return cell;
+        }
+        case IOSectionFeatures: {
+            IOPref pref = (IOPref)ip.row;
+            UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleSubtitle];
+            cell.textLabel.text = IOPrefTitle(pref);
+            cell.detailTextLabel.text = IOPrefNeedsRestart(pref)
+                ? [IOPrefDetail(pref) stringByAppendingString:@" · restart"] : IOPrefDetail(pref);
+            UISwitch *toggle = [UISwitch new];
+            toggle.on = IOPrefGet(pref);
+            toggle.tag = pref;
+            [toggle addTarget:self action:@selector(toggleChanged:) forControlEvents:UIControlEventValueChanged];
+            cell.accessoryView = toggle;
+            return cell;
+        }
+        case IOSectionTheme:
+        case IOSectionGlass: {
+            IOMod mod = (IOMod)(ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
+            BOOL on = IOModIsActive(mod);
+            UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleSubtitle];
+            cell.textLabel.text = IOModTitle(mod);
+            cell.detailTextLabel.text = IOModDetail(mod);
+            cell.textLabel.textColor = on ? UIColor.labelColor : UIColor.tertiaryLabelColor;
+            [self setStatusIcon:on cell:cell];
+            return cell;
+        }
+        default: {
+            UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleSubtitle];
+            if (ip.row == 0) {
+                cell.textLabel.text = @"InstaBlue";
+                cell.detailTextLabel.text = @"Pure black theme, Liquid Glass off and more for Instagram";
+            } else if (ip.row == 1) {
+                cell.textLabel.text = @"Made by userinda12";
+                cell.detailTextLabel.text = @"Built with Theos and Logos";
+            } else {
+                cell.textLabel.text = @"Source code on GitHub";
+                cell.textLabel.textColor = UIColor.systemBlueColor;
+                cell.detailTextLabel.text = @"github.com/userinda12/InstaBlue";
+                cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+                cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+            }
+            return cell;
+        }
+    }
+}
+
+- (void)toggleChanged:(UISwitch *)toggle {
+    IOPref pref = (IOPref)toggle.tag;
+    IOPrefSet(pref, toggle.on);
+    if (IOPrefNeedsRestart(pref) && !_restartNeeded) {
+        _restartNeeded = YES;
+        [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:IOSectionFeatures]
+                      withRowAnimation:UITableViewRowAnimationNone];
+    }
+}
+
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES];
-    NSString *url = nil;
-    if (ip.section == IOSectionCredits && ip.row == 2) url = kRepoURL;
-    if (url) [UIApplication.sharedApplication openURL:[NSURL URLWithString:url] options:@{} completionHandler:nil];
+    if (ip.section == IOSectionCredits && ip.row == 2)
+        [UIApplication.sharedApplication openURL:[NSURL URLWithString:kRepoURL] options:@{} completionHandler:nil];
 }
 @end
 
@@ -177,8 +215,9 @@ static NSString *IOSafeModeText(void) {
         sheet.prefersGrabberVisible = YES;
     }
 #pragma clang diagnostic pop
-    UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
-    [haptic impactOccurred];
+    IOPlayHaptic(^{
+        [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium] impactOccurred];
+    });
     [top presentViewController:nav animated:YES completion:nil];
 }
 @end
