@@ -75,7 +75,11 @@ static BOOL IODIsInteresting(NSString *name) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         keys = @[@"Color", @"Colour", @"Theme", @"Palette", @"Appearance", @"DarkMode",
-                 @"Dark", @"Background", @"Semantic", @"Token", @"IGDS"];
+                 @"Dark", @"Background", @"Semantic", @"Token", @"IGDS",
+                 // Barre d'onglets, Liquid Glass et réglages internes (expériences / gating)
+                 @"TabBar", @"Glass", @"Chrome", @"Experiment", @"Gating", @"LauncherConfig",
+                 // Espace Comptes Meta (FOA / CDS / FDS)
+                 @"FOA", @"CDS", @"FDS"];
     });
     for (NSString *k in keys)
         if ([name rangeOfString:k options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
