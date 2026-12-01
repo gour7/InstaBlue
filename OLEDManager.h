@@ -8,6 +8,12 @@
 // sombre à recolorer sur `view`, sinon nil. Idempotent.
 - (UIColor *)remappedColorForColor:(UIColor *)color view:(UIView *)view;
 
+// Même chose pour une couleur posée directement sur un calque (seuil plus strict). NULL = inchangé.
+- (CGColorRef)remappedBackgroundForLayer:(CALayer *)layer color:(CGColorRef)color;
+
+// Couleurs d'un CAGradientLayer avec les arrêts gris foncés passés en noir. nil = inchangé.
+- (NSArray *)remappedGradientColors:(NSArray *)colors layer:(CALayer *)layer;
+
 // Repasse les fonds d'une hiérarchie par le filtre (vues créées avant notre hook).
 - (void)refreshBackgroundsInTree:(UIView *)root depth:(NSInteger)depth;
 
