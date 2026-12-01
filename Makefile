@@ -5,7 +5,7 @@ INSTALL_TARGET_PROCESSES = Instagram
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = InstaOled
-InstaOled_FILES = Tweak.x Hooks/Messages.x Hooks/Palette.x OLEDManager.m SafeMode.m
+InstaOled_FILES = Tweak.x Hooks/Messages.x Hooks/Palette.x Hooks/ColorCreation.x OLEDManager.m SafeMode.m
 IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
 InstaOled_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-function -DIO_VERSION='"$(IO_VERSION)"'
 InstaOled_FRAMEWORKS = UIKit Foundation QuartzCore
