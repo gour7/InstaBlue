@@ -17,8 +17,9 @@
 // Re-applies backgrounds of a view tree through the filter (for views built before our hooks ran).
 - (void)refreshBackgroundsInTree:(UIView *)root depth:(NSInteger)depth;
 
-// Search bars become black on black: give their rounded field a thin outline so they stay visible.
-- (void)outlineSearchBarIfNeeded:(UIView *)view;
+// Rounded surfaces that end up black on black (search bars, cards, tips) get a thin outline so
+// they stay visible.
+- (void)outlineIfNeeded:(UIView *)view;
 
 // Forces dark mode on a window.
 - (void)applyDarkToWindow:(UIWindow *)window;

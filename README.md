@@ -2,20 +2,29 @@
 
 # InstaOled
 
-**A pure black (OLED) theme for Instagram on iOS.**
+**A pure black (OLED) theme for Instagram on iOS — plus InstaNoLG, to turn off Liquid Glass.**
 
 Instagram's dark mode is a dark blue-gray (`#0C1014`). InstaOled turns it into true black `#000000`,
 so OLED pixels switch off: deeper contrast, less glare at night and a little battery saved.
 
 [![Build](https://github.com/userinda12/InstaOled/actions/workflows/build.yml/badge.svg)](https://github.com/userinda12/InstaOled/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=v*&label=release)](https://github.com/userinda12/InstaOled/releases/latest)
+[![InstaOled](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=v*&label=InstaOled)](https://github.com/userinda12/InstaOled/releases?q=InstaOled&expanded=true)
+[![InstaNoLG](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=nolg-v*&label=InstaNoLG)](https://github.com/userinda12/InstaOled/releases?q=InstaNoLG&expanded=true)
 
 </div>
 
 ---
 
-> Want to turn off Liquid Glass too? See **[InstaNoLG](https://github.com/userinda12/InstaNoLG)**.
-> The two tweaks are independent and can be installed together.
+## Two tweaks, one repository
+
+| Tweak | What it does | Release tags |
+|---|---|---|
+| **InstaOled** | Pure black theme | `vX.Y.Z` |
+| **[InstaNoLG](#instanolg)** | Turns off Liquid Glass everywhere in Instagram | `nolg-vX.Y.Z` |
+
+Each one is a standalone dylib with its own `.deb` packages. Install either, or both: they hook
+different methods, define no shared Objective-C classes and keep separate safe-mode counters, so
+they never get in each other's way.
 
 ## Contents
 
@@ -25,6 +34,7 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - [How it works](#how-it-works)
 - [In-app menu](#in-app-menu)
 - [Safe mode](#safe-mode)
+- [InstaNoLG](#instanolg)
 - [Known limitations](#known-limitations)
 - [Building](#building)
 - [Project layout](#project-layout)
@@ -39,9 +49,10 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - **Readable DMs**: the thread background is black, received bubbles stay a very dark gray.
 - **Dark keyboard** in every text field.
 - **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) are left untouched.
-- **Search bars keep their shape**: a thin outline keeps them visible once their background turns black.
+- **Shapes stay readable**: search bars and black cards get a thin outline so they stay visible on black.
+- **Meta Accounts Center** turns black too (its dark teal is handled separately from Instagram's grays).
 - **Always on, zero settings.**
-- **In-app menu**: tap **Home four times** to see the version, the active mods and the credits.
+- **In-app menu**: tap **Home four times** to see the version, Instagram compatibility, the active mods and the credits.
 - **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) disables risky hooks if Instagram fails to launch.
 
@@ -59,18 +70,20 @@ method exists), so a newer Instagram build degrades gracefully instead of crashi
 
 ## Installation
 
-Download the files from the [latest release](https://github.com/userinda12/InstaOled/releases/latest).
+Download the files from the [releases](https://github.com/userinda12/InstaOled/releases):
+`vX.Y.Z` for InstaOled, `nolg-vX.Y.Z` for InstaNoLG.
 
 | File | Use |
 |---|---|
-| `InstaOled_x.y.z.dylib` | Sideloading (no jailbreak) |
-| `com.instaoled.tweak_x.y.z_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
-| `com.instaoled.tweak_x.y.z_iphoneos-arm.deb` | Rootful jailbreak |
+| `InstaOled_x.y.z.dylib` · `InstaNoLG_x.y.z.dylib` | Sideloading (no jailbreak) |
+| `com.instaoled.tweak_…_iphoneos-arm64.deb` · `com.instanolg.tweak_…_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
+| `com.instaoled.tweak_…_iphoneos-arm.deb` · `com.instanolg.tweak_…_iphoneos-arm.deb` | Rootful jailbreak |
 
 ### Sideloading (no jailbreak)
 
 1. Get a **decrypted** Instagram IPA.
-2. Open it in your signer (Feather, Sideloadly, Esign…) and add `InstaOled_x.y.z.dylib` as a tweak.
+2. Open it in your signer (Feather, Sideloadly, Esign…) and add `InstaOled_x.y.z.dylib` and/or
+   `InstaNoLG_x.y.z.dylib` as tweaks.
    *Injecting Substrate/ElleKit is not needed.*
 3. Sign and install, then launch Instagram.
 
@@ -88,11 +101,11 @@ layer catches what the previous one misses:
 
 | Layer | Source | What it does |
 |---|---|---|
-| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 13 % brightness (the `#0C1014` background, the `#191C1F` sheets and pickers, and their neighbours) is created as black, alpha kept. Covers almost every screen at once. |
+| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 13 % brightness (the `#0C1014` background, the `#191C1F` sheets and pickers, and their neighbours) and Meta's dark teal (`#152127`, `#172025`, `#1E272C`) are created as black, alpha kept. Covers almost every screen at once. |
 | Design-system palette | `Sources/Hooks/Palette.x` | Instagram's `DSPColor` palette: the dark background value and its *elevated* variant become black at creation. |
 | Views | `Sources/Tweak.x` | `-[UIView setBackgroundColor:]`: dark grays up to 20 % brightness on Instagram's own views and public UIKit containers. |
 | Layers | `Sources/Tweak.x` | `CALayer` backgrounds and `CAGradientLayer` stops set without going through a view. |
-| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode, search bar outlines. |
+| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers (received bubbles `#262626`), keyboard, forced dark mode, outlines for search bars and black cards. |
 
 Guard rails:
 
@@ -106,13 +119,13 @@ Guard rails:
 ## In-app menu
 
 Tap the **Home** tab four times in a row (less than half a second between taps) to open the
-InstaOled sheet:
+InstaOled sheet, with a light haptic tap:
 
 | Section | Content |
 |---|---|
-| Status | InstaOled version and safe-mode state |
+| Status | InstaOled version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
 | Active mods | Every hook group, with a check mark when it is actually installed on this device |
-| Companion tweaks | Whether [InstaNoLG](https://github.com/userinda12/InstaNoLG) is loaded (tap to open its page) |
+| Companion tweaks | Whether [InstaNoLG](#instanolg) is loaded (tap to open its documentation) |
 | Credits | Author, tools, link to this repository |
 
 The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
@@ -130,13 +143,29 @@ on its own:
 
 The counter resets after a clean launch and whenever a new version is installed.
 
+## InstaNoLG
+
+Turns off Liquid Glass in Instagram. Lives in `NoLG/`, ships as its own dylib and packages
+(`nolg-vX.Y.Z` releases), works with or without InstaOled.
+
+| Layer | What it does |
+|---|---|
+| System design | Reports `UIDesignRequiresCompatibility = YES` for Instagram's bundle (`NSBundle` hook + main info dictionary), which asks iOS for the pre-Liquid Glass design on versions that honour it. |
+| Glass effects | `UIVisualEffectView -initWithEffect:` / `-setEffect:`: any `UIGlassEffect` becomes `UIBlurEffectStyleSystemChromeMaterial`; `UIGlassContainerEffect` is dropped. |
+| Instagram switches | At launch, scans only Instagram's own binaries for classes whose name hints at glass, config, experiments, gating or launcher settings, and forces their Liquid Glass getters off (`isLiquidGlass…Enabled`, `isSystemDefaultGlassEnabled`…). Getters named `…Disable…` or `…Killswitch…` are forced on instead, and `enableLiquidGlass` becomes a no-op. |
+
+Its safe mode has its own counter (`com.instanolg.safemode`): after 2 failed launches it stops
+patching Instagram's switches, after 4 it turns itself off.
+
+Apple announced that `UIDesignRequiresCompatibility` would go away. Where iOS ignores it, the
+effect and switch layers still apply, but some system-drawn controls may keep their glass look.
+
 ## Known limitations
 
-- **Meta Accounts Center** (*Accounts Center* screens) keeps its blue-gray background.
-- **Cards inside black sheets** (for example tips in the sticker picker) lose their edge: only
-  search bars get an outline.
+- **Card outlines** are detected heuristically (rounded, black, smaller than the screen, not media):
+  a few rounded containers may get an outline they did not need.
 - **System glass** buttons (back, close) are drawn by iOS and keep their look.
-- **Liquid Glass** is out of scope here: use [InstaNoLG](https://github.com/userinda12/InstaNoLG) alongside InstaOled.
+- **Liquid Glass** is handled by [InstaNoLG](#instanolg), not by InstaOled.
 
 Found another gray area? Open an issue with a screenshot.
 
@@ -156,6 +185,7 @@ and on Linux an iOS toolchain.
 export THEOS=~/theos
 ./build.sh                                              # InstaOled.dylib + rootless .deb
 make clean package FINALPACKAGE=1                       # rootful .deb
+(cd NoLG && make clean package FINALPACKAGE=1)          # InstaNoLG
 ```
 
 ## Project layout
@@ -175,7 +205,12 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 │       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
 │       ├── IOColor.h           # allocation-free color math and thresholds
 │       ├── Mods.{h,m}          # registry of installed hook groups (for the menu)
-│       └── SafeMode.{h,m}      # crash-loop protection
+│       └── SafeMode.{h,m}      # crash-loop protection (shared by both tweaks)
+├── NoLG/                       # InstaNoLG tweak
+│   ├── Sources/Tweak.x         # system design, glass effects, Instagram switches
+│   ├── InstaNoLG.plist
+│   ├── control
+│   └── Makefile
 ├── InstaOled.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
 ├── Makefile
@@ -184,9 +219,9 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 
 ## Releasing
 
-1. Bump `Version:` in `control`.
+1. Bump `Version:` in `control` (InstaOled) or `NoLG/control` (InstaNoLG).
 2. Merge into `main`, or push a `vX.Y.Z` tag, or run the workflow manually.
-3. The workflow publishes the `vX.Y.Z` release with the dylib and both `.deb` files.
+3. The workflow publishes `vX.Y.Z` and `nolg-vX.Y.Z` with the dylib and both `.deb` files each.
    An existing tag only gets its files refreshed.
 
 ## Troubleshooting

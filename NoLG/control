@@ -1,0 +1,9 @@
+Package: com.instanolg.tweak
+Name: InstaNoLG
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Turns off Liquid Glass in Instagram (classic bars and buttons)
+Maintainer: InstaNoLG
+Author: InstaNoLG
+Section: Tweaks
+Depends: mobilesubstrate

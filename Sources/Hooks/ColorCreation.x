@@ -1,5 +1,5 @@
 // Recolor at creation time: any near-neutral, very dark gray (Instagram's #0C1014 background
-// and its neighbours) becomes pure black, alpha kept. This covers every screen, whatever path
+// and its neighbours, plus the dark teal of Meta's Accounts Center) becomes pure black, alpha kept. This covers every screen, whatever path
 // the color takes to reach the screen. Buttons (#25292E) and elevated surfaces are brighter
 // than the threshold and are left alone.
 #import <UIKit/UIKit.h>
@@ -8,7 +8,7 @@
 #import "../Core/SafeMode.h"
 #import "../Core/Mods.h"
 
-#define IO_DARK(r, g, b) IOIsDarkNeutral((r), (g), (b), IOBackgroundMaxBrightness)
+#define IO_DARK(r, g, b) IOIsBackgroundGray((r), (g), (b))
 
 %group ColorCreation
 %hook UIColor

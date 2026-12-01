@@ -11,6 +11,7 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModMessages,         // direct messages containers
     IOModKeyboard,         // dark keyboard
     IOModSearchOutline,    // thin outline around search bars
+    IOModCardOutline,      // thin outline around black cards
     IOModCount
 };
 

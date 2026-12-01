@@ -17,6 +17,19 @@ static inline BOOL IOIsDarkNeutral(CGFloat r, CGFloat g, CGFloat b, CGFloat maxB
     return mx > 0.003 && mx <= maxBrightness && (mx - mn) <= IOMaxChroma;
 }
 
+// Meta's design system (Accounts Center sheets) uses a dark blue-green gray instead of a neutral
+// one: #152127 sheet, #172025 / #1E272C groups. Red is clearly lower than green and blue there,
+// unlike Instagram's own grays (#25292E, #2B3036) which are almost neutral.
+static inline BOOL IOIsMetaDarkTeal(CGFloat r, CGFloat g, CGFloat b) {
+    CGFloat mx = MAX(r, MAX(g, b));
+    return mx > 0.003 && mx <= 0.18 && (g - r) >= 0.03 && (b - r) >= 0.045 && (b - r) <= 0.10 && b >= g - 0.01;
+}
+
+// Every background that should become black at creation time.
+static inline BOOL IOIsBackgroundGray(CGFloat r, CGFloat g, CGFloat b) {
+    return IOIsDarkNeutral(r, g, b, IOBackgroundMaxBrightness) || IOIsMetaDarkTeal(r, g, b);
+}
+
 // Reads RGBA from a CGColor without allocating. Handles RGB and monochrome color spaces
 // (sRGB, extended sRGB, Display P3, gray); returns NO for anything else (patterns, CMYK...).
 static inline BOOL IOCGColorGetRGBA(CGColorRef color, CGFloat *r, CGFloat *g, CGFloat *b, CGFloat *a) {

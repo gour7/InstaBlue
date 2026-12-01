@@ -8,7 +8,10 @@
 #endif
 
 static NSString *const kRepoURL  = @"https://github.com/userinda12/InstaOled";
-static NSString *const kNoLGURL  = @"https://github.com/userinda12/InstaNoLG";
+static NSString *const kNoLGURL  = @"https://github.com/userinda12/InstaOled#instanolg";
+
+// Instagram version the color values were measured on.
+static NSString *const kTestedInstagram = @"457.";
 
 static BOOL IOImageLoaded(const char *needle) {
     uint32_t n = _dyld_image_count();
@@ -50,7 +53,7 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectio
 
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)section {
     switch (section) {
-        case IOSectionStatus:     return 2;
+        case IOSectionStatus:     return 3;
         case IOSectionMods:       return IOModCount;
         case IOSectionCompanions: return 1;
         case IOSectionCredits:    return 3;
@@ -71,6 +74,12 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectio
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)section {
     if (section == IOSectionCredits)
         return @"InstaOled is an independent project, not affiliated with Instagram or Meta.";
+    if (section == IOSectionStatus) {
+        NSString *ig = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"";
+        if (![ig hasPrefix:kTestedInstagram])
+            return @"This Instagram version has not been tested with InstaOled: some screens may stay gray.";
+        return nil;
+    }
     if (section == IOSectionMods)
         return @"Tap Home four times to open this menu.";
     return nil;
@@ -98,6 +107,13 @@ static NSString *IOSafeModeText(void) {
             if (ip.row == 0) {
                 cell.textLabel.text = @"Version";
                 cell.detailTextLabel.text = @IO_VERSION;
+            } else if (ip.row == 1) {
+                NSString *ig = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"?";
+                BOOL tested = [ig hasPrefix:kTestedInstagram];
+                cell.textLabel.text = @"Instagram";
+                cell.detailTextLabel.text = tested ? [ig stringByAppendingString:@" · tested"]
+                                                   : [ig stringByAppendingString:@" · untested"];
+                cell.detailTextLabel.textColor = tested ? UIColor.systemGreenColor : UIColor.systemOrangeColor;
             } else {
                 cell.textLabel.text = @"Safe mode";
                 cell.detailTextLabel.text = IOSafeModeText();
@@ -183,6 +199,8 @@ static NSString *IOSafeModeText(void) {
         sheet.prefersGrabberVisible = YES;
     }
 #pragma clang diagnostic pop
+    UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+    [haptic impactOccurred];
     [top presentViewController:nav animated:YES completion:nil];
 }
 @end

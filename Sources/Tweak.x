@@ -23,10 +23,10 @@
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
     %orig(remapped ?: color);
 }
-// Search bars get a thin outline once on screen, so they stay visible on black.
+// Search bars and black cards get a thin outline once on screen, so they stay visible on black.
 - (void)didMoveToWindow {
     %orig;
-    if (self.window) [[OLEDManager shared] outlineSearchBarIfNeeded:self];
+    if (self.window) [[OLEDManager shared] outlineIfNeeded:self];
 }
 %end
 
@@ -70,6 +70,7 @@
         IOModMark(IOModViewRemap);
         IOModMark(IOModKeyboard);
         IOModMark(IOModSearchOutline);
+        IOModMark(IOModCardOutline);
         if (safe == IOSafeLevelNormal) {
             %init(Layers);
             IOModMark(IOModLayers);
