@@ -1,5 +1,6 @@
 #import <UIKit/UIKit.h>
 #import "../OLEDManager.h"
+#import "../SafeMode.h"
 
 // Classes privées d'Instagram : on les déclare comme UIView pour que le compilateur
 // connaisse leurs propriétés (window, subviews…). Elles ne sont hookées que si elles existent.
@@ -29,6 +30,7 @@
 %ctor {
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (IOSafeModeLevel() == IOSafeLevelDisabled) return;
         if (NSClassFromString(@"IGDirectThreadContainerView"))        %init(DMThreadContainer);
         if (NSClassFromString(@"IGDirectMessageBubbleContainerView")) %init(DMBubbleContainer);
     }

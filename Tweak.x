@@ -2,6 +2,7 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import "OLEDManager.h"
+#import "SafeMode.h"
 
 // Mode sombre forcé : y compris les fenêtres créées plus tard (alertes, menus).
 %hook UIWindow
@@ -23,6 +24,7 @@
 }
 %end
 
+%group Layers
 // Fonds posés directement sur le calque, sans passer par la vue.
 %hook CALayer
 - (void)setBackgroundColor:(CGColorRef)color {
@@ -38,6 +40,7 @@
     %orig(remapped ?: colors);
 }
 %end
+%end // Layers
 
 // Clavier sombre.
 %hook UITextField
@@ -53,7 +56,10 @@
 %ctor {
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        IOSafeLevel safe = IOSafeModeLevel();
+        if (safe == IOSafeLevelDisabled) return;
         [OLEDManager shared];
         %init;
+        if (safe == IOSafeLevelNormal) %init(Layers);
     }
 }
