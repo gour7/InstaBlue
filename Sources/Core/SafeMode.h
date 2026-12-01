@@ -4,7 +4,7 @@
 // automatically. The counter resets with every new tweak version.
 typedef NS_ENUM(NSInteger, IOSafeLevel) {
     IOSafeLevelNormal   = 0,   // everything on
-    IOSafeLevelNoRisky  = 1,   // palette, color-creation, glass and layer hooks off
+    IOSafeLevelNoRisky  = 1,   // riskier hooks off (each tweak decides which)
     IOSafeLevelDisabled = 2,   // tweak fully off
 };
 
