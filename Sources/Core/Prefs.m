@@ -6,6 +6,7 @@ static NSString *IOPrefKey(IOPref pref) {
     switch (pref) {
         case IOPrefTheme:          return @"theme";
         case IOPrefNoGlass:        return @"noGlass";
+        case IOPrefGlassSwitches:  return @"glassSwitches";
         case IOPrefKeepAwake:      return @"keepAwake";
         case IOPrefFastAnimations: return @"fastAnimations";
         case IOPrefNoHaptics:      return @"noHaptics";
@@ -19,7 +20,7 @@ static NSUserDefaults *IODefaults(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         d = [[NSUserDefaults alloc] initWithSuiteName:@"com.instablue.prefs"];
-        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"keepAwake": @NO,
+        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"keepAwake": @NO,
                               @"fastAnimations": @NO, @"noHaptics": @NO, @"hideMetaAI": @NO}];
     });
     return d;
@@ -50,13 +51,23 @@ void IOPrefSet(IOPref pref, BOOL value) {
 }
 
 BOOL IOPrefNeedsRestart(IOPref pref) {
-    return pref == IOPrefTheme || pref == IOPrefNoGlass;
+    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches;
+}
+
+void IOPrefResetToDefaults(void) {
+    for (NSInteger i = 0; i < IOPrefCount; i++) [IODefaults() removeObjectForKey:IOPrefKey(i)];
+    for (NSInteger i = 0; i < IOPrefCount; i++) IOPrefSet(i, [IODefaults() boolForKey:IOPrefKey(i)]);
+}
+
+void IOPrefTurnEverythingOff(void) {
+    for (NSInteger i = 0; i < IOPrefCount; i++) IOPrefSet(i, NO);
 }
 
 NSString *IOPrefTitle(IOPref pref) {
     switch (pref) {
         case IOPrefTheme:          return @"Black theme";
         case IOPrefNoGlass:        return @"Liquid Glass off";
+        case IOPrefGlassSwitches:  return @"Instagram glass switches";
         case IOPrefKeepAwake:      return @"Keep screen awake";
         case IOPrefFastAnimations: return @"Faster animations";
         case IOPrefNoHaptics:      return @"No haptics";
@@ -68,7 +79,8 @@ NSString *IOPrefTitle(IOPref pref) {
 NSString *IOPrefDetail(IOPref pref) {
     switch (pref) {
         case IOPrefTheme:          return @"Pure black #000000 instead of Instagram's blue-gray";
-        case IOPrefNoGlass:        return @"Classic bars and buttons instead of Liquid Glass";
+        case IOPrefNoGlass:        return @"Glass effects become a regular blur";
+        case IOPrefGlassSwitches:  return @"Also turns off Instagram's own Liquid Glass options";
         case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
         case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";
         case IOPrefNoHaptics:      return @"Turns off Instagram's vibrations";

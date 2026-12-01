@@ -1,6 +1,7 @@
 // Direct messages: thread and bubble containers are often built before their colors are final,
 // so their backgrounds are re-run through the filter once they are on screen.
 #import <UIKit/UIKit.h>
+#import "../Core/IOEnv.h"
 #import "../Core/OLEDManager.h"
 #import "../Core/SafeMode.h"
 #import "../Core/Prefs.h"
@@ -32,7 +33,7 @@
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() == IOSafeLevelDisabled) return;
         if (!IOPrefGet(IOPrefTheme)) return;
         BOOL any = NO;

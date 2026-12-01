@@ -2,6 +2,7 @@
 // DSPColor stores a light and a dark ARGB value per color; the dark background value
 // (#0C1014 family) and its "elevated" variant become pure black as soon as they are created.
 #import <UIKit/UIKit.h>
+#import "../Core/IOEnv.h"
 #import <objc/runtime.h>
 #import "../Core/OLEDManager.h"
 #import "../Core/IOColor.h"
@@ -61,7 +62,7 @@ static inline BOOL IOARGBIsBackground(uint32_t argb) {
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
         if (!IOPrefGet(IOPrefTheme)) return;
         if (objc_getClass("DSPColor")) {

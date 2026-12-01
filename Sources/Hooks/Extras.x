@@ -1,6 +1,7 @@
 // Extra quality-of-life features, each behind a preference (toggled in the menu).
 // They only rely on public UIKit behaviour, not on Instagram's private code.
 #import <UIKit/UIKit.h>
+#import "../Core/IOEnv.h"
 #import <objc/runtime.h>
 #import "../Core/Prefs.h"
 #import "../Core/SafeMode.h"
@@ -8,8 +9,10 @@
 
 #pragma mark - Keep screen awake
 
+// Only ever forces the idle timer off; when the pref is off, Instagram keeps full control
+// (it disables the timer itself during videos, for example).
 static void IOApplyKeepAwake(void) {
-    UIApplication.sharedApplication.idleTimerDisabled = IOPrefGet(IOPrefKeepAwake);
+    if (IOPrefGet(IOPrefKeepAwake)) UIApplication.sharedApplication.idleTimerDisabled = YES;
 }
 
 %hook UIApplication
@@ -23,7 +26,14 @@ static void IOApplyKeepAwake(void) {
 
 static const float kFastSpeed = 1.5f;
 
+// System keyboard windows keep their own timing.
+static BOOL IOIsSystemWindow(UIWindow *w) {
+    const char *name = class_getName(object_getClass(w));
+    return strstr(name, "Keyboard") || strstr(name, "TextEffects") || strstr(name, "RemoteKey");
+}
+
 static void IOApplySpeedToWindow(UIWindow *w) {
+    if (IOIsSystemWindow(w)) return;
     float speed = IOPrefGet(IOPrefFastAnimations) ? kFastSpeed : 1.0f;
     if (w.layer.speed != speed) w.layer.speed = speed;
 }
@@ -105,7 +115,7 @@ void IOHideMetaAIIfNeeded(UIView *view) {
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() == IOSafeLevelDisabled) return;
         %init;
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
@@ -114,7 +124,10 @@ void IOHideMetaAIIfNeeded(UIView *view) {
         [nc addObserverForName:IOPrefDidChangeNotification object:nil queue:NSOperationQueue.mainQueue
                     usingBlock:^(NSNotification *n) {
             IOPref pref = [n.object integerValue];
-            if (pref == IOPrefKeepAwake) IOApplyKeepAwake();
+            if (pref == IOPrefKeepAwake) {
+                if (IOPrefGet(IOPrefKeepAwake)) IOApplyKeepAwake();
+                else UIApplication.sharedApplication.idleTimerDisabled = NO;   // hand control back once
+            }
             if (pref == IOPrefFastAnimations) IOApplySpeedEverywhere();
         }];
     }

@@ -14,13 +14,12 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModSearchOutline,    // thin outline around search bars
     IOModCardOutline,      // thin outline around black cards
     // Liquid Glass off
-    IOModClassicDesign,    // UIDesignRequiresCompatibility
     IOModGlassEffects,     // UIGlassEffect -> blur
     IOModGlassSwitches,    // Instagram's own Liquid Glass switches
     IOModCount
 };
 
-static const IOMod IOModFirstGlass = IOModClassicDesign;
+static const IOMod IOModFirstGlass = IOModGlassEffects;
 
 void IOModMark(IOMod mod);
 BOOL IOModIsActive(IOMod mod);

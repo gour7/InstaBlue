@@ -1,9 +1,13 @@
-// Four quick taps on the Home tab open the InstaBlue menu.
+// Two ways to open the InstaBlue menu:
+//  - four quick taps on the Home tab;
+//  - a three-finger long press anywhere, which also works on screens without the tab bar
+//    (for example a blocking full-screen message), so features can always be turned off.
 //
 // Instagram's tab bar classes change between builds, so the Home tab is found structurally:
 // the touched view sits inside a short "…TabBar…" view at the bottom of the window, and the
 // touch lands in its first fifth (last fifth in right-to-left languages).
 #import <UIKit/UIKit.h>
+#import "../Core/IOEnv.h"
 #import <objc/runtime.h>
 #import "../Core/SafeMode.h"
 #import "../Menu/ModsMenu.h"
@@ -34,8 +38,39 @@ static BOOL IOIsHomeTabTouch(UITouch *touch, UIWindow *window) {
     return NO;
 }
 
+@interface IOMenuGesture : NSObject
+@end
+@implementation IOMenuGesture
++ (instancetype)shared { static IOMenuGesture *g; static dispatch_once_t o; dispatch_once(&o, ^{ g = [IOMenuGesture new]; }); return g; }
+- (void)fire:(UILongPressGestureRecognizer *)g {
+    if (g.state == UIGestureRecognizerStateBegan && g.view.window) [IOModsMenu presentFromWindow:g.view.window];
+}
+@end
+
+static const void *kGestureKey = &kGestureKey;
+
+static void IOInstallMenuGesture(UIWindow *window) {
+    if (!window || objc_getAssociatedObject(window, kGestureKey)) return;
+    UILongPressGestureRecognizer *g =
+        [[UILongPressGestureRecognizer alloc] initWithTarget:[IOMenuGesture shared] action:@selector(fire:)];
+    g.numberOfTouchesRequired = 3;
+    g.minimumPressDuration = 1.0;
+    g.cancelsTouchesInView = NO;
+    g.delaysTouchesEnded = NO;
+    [window addGestureRecognizer:g];
+    objc_setAssociatedObject(window, kGestureKey, g, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
 %group Menu
 %hook UIWindow
+- (void)becomeKeyWindow {
+    %orig;
+    IOInstallMenuGesture(self);
+}
+- (void)makeKeyAndVisible {
+    %orig;
+    IOInstallMenuGesture(self);
+}
 - (void)sendEvent:(UIEvent *)event {
     %orig;
     if (event.type != UIEventTypeTouches) return;
@@ -58,7 +93,7 @@ static BOOL IOIsHomeTabTouch(UITouch *touch, UIWindow *window) {
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() == IOSafeLevelDisabled) return;
         %init(Menu);
     }
