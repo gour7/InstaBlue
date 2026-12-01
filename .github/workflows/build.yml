@@ -15,23 +15,31 @@ jobs:
 
       - name: Installer Theos
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git clone --recursive --depth=1 https://github.com/theos/theos.git "$HOME/theos"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
           echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
 
       - name: Installer les SDK iOS
         run: |
           git clone --depth=1 https://github.com/theos/sdks.git "$HOME/theos-sdks"
-          cp -R "$HOME/theos-sdks/"*.sdk "$HOME/theos/sdks/" || true
+          cp -R "$HOME/theos-sdks/"*.sdk "$HOME/theos/sdks/"
 
-      - name: Compiler
-        run: make package FINALPACKAGE=1
+      - name: Compiler (rootless)
+        run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
       - name: Récupérer la dylib
         run: |
           mkdir -p out
-          find .theos/obj -name 'InstaBlack.dylib' -exec cp {} out/ \;
-          cp packages/*.deb out/ 2>/dev/null || true
+          cp "$(find .theos/obj -name 'InstaBlack.dylib' | head -1)" out/InstaBlack.dylib
+          cp packages/*.deb out/
+          lipo -info out/InstaBlack.dylib
+          otool -L out/InstaBlack.dylib
+
+      - name: Compiler (rootful)
+        run: |
+          rm -rf packages
+          make clean package FINALPACKAGE=1
+          cp packages/*.deb out/
           ls -la out
 
       - uses: actions/upload-artifact@v4

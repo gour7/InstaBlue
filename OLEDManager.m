@@ -119,7 +119,9 @@ static __thread BOOL sInside = NO;
     UIColor *result = nil;
     @try {
         CGFloat target = (IBPreferences.dmTheme && [self isInDirectBubble:view]) ? kBubbleGray : 0.0;
-        UITraitCollection *dark = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark];
+        static UITraitCollection *dark;
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{ dark = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]; });
         UIColor *darkResolved = [color resolvedColorWithTraitCollection:dark];
         if (IBNeedsRemap(darkResolved, target)) {
             UIColor *darkTarget = [UIColor colorWithWhite:target alpha:1.0];
