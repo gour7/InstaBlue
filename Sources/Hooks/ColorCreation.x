@@ -6,6 +6,7 @@
 #import <objc/runtime.h>
 #import "../Core/IOColor.h"
 #import "../Core/SafeMode.h"
+#import "../Core/Mods.h"
 
 #define IO_DARK(r, g, b) IOIsDarkNeutral((r), (g), (b), IOBackgroundMaxBrightness)
 
@@ -62,6 +63,7 @@ static BOOL IOClassImplements(Class cls, SEL sel) {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
         %init(ColorCreation);
+        IOModMark(IOModColorCreation);
         id probe = [UIColor alloc];
         Class allocClass = object_getClass(probe);
         probe = [probe initWithWhite:1.0 alpha:1.0];   // always initialized before release

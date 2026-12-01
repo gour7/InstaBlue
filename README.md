@@ -23,6 +23,7 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - [Compatibility](#compatibility)
 - [Installation](#installation)
 - [How it works](#how-it-works)
+- [In-app menu](#in-app-menu)
 - [Safe mode](#safe-mode)
 - [Known limitations](#known-limitations)
 - [Building](#building)
@@ -37,8 +38,10 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - **Forced dark mode** across the whole app, including alerts and menus.
 - **Readable DMs**: the thread background is black, received bubbles stay a very dark gray.
 - **Dark keyboard** in every text field.
-- **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) and input fields are left untouched.
+- **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) are left untouched.
+- **Search bars keep their shape**: a thin outline keeps them visible once their background turns black.
 - **Always on, zero settings.**
+- **In-app menu**: tap **Home four times** to see the version, the active mods and the credits.
 - **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) disables risky hooks if Instagram fails to launch.
 
@@ -85,20 +88,35 @@ layer catches what the previous one misses:
 
 | Layer | Source | What it does |
 |---|---|---|
-| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 10 % brightness (`#0C1014` and neighbours) is created as black, alpha kept. Covers almost every screen at once. |
+| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 13 % brightness (the `#0C1014` background, the `#191C1F` sheets and pickers, and their neighbours) is created as black, alpha kept. Covers almost every screen at once. |
 | Design-system palette | `Sources/Hooks/Palette.x` | Instagram's `DSPColor` palette: the dark background value and its *elevated* variant become black at creation. |
 | Views | `Sources/Tweak.x` | `-[UIView setBackgroundColor:]`: dark grays up to 20 % brightness on Instagram's own views and public UIKit containers. |
 | Layers | `Sources/Tweak.x` | `CALayer` backgrounds and `CAGradientLayer` stops set without going through a view. |
-| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode. |
+| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode, search bar outlines. |
 
 Guard rails:
 
 - **Neutral only**: colors whose components differ by more than 0.06 (accents, blues, purples…) are never touched.
-- **Brightness thresholds** keep buttons (`#25292E`, about 18 %) and elevated surfaces visible.
+- **Brightness thresholds** keep buttons (`#25292E` about 18 %, `#2B3036` about 21 %) visible.
 - **Opaque only** for views and layers: translucent scrims and veils are left alone.
 - **Excluded**: images, videos, camera, blur and glass views, keyboard, status bar, controls (for layers) and DM bubbles.
 - **Hot paths are cheap**: layer and gradient hooks read color components without allocating and
   bail out before any view lookup; class decisions are cached per `Class`.
+
+## In-app menu
+
+Tap the **Home** tab four times in a row (less than half a second between taps) to open the
+InstaOled sheet:
+
+| Section | Content |
+|---|---|
+| Status | InstaOled version and safe-mode state |
+| Active mods | Every hook group, with a check mark when it is actually installed on this device |
+| Companion tweaks | Whether [InstaNoLG](https://github.com/userinda12/InstaNoLG) is loaded (tap to open its page) |
+| Credits | Author, tools, link to this repository |
+
+The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
+right-to-left languages), so it keeps working when Instagram renames its tab bar classes.
 
 ## Safe mode
 
@@ -115,8 +133,8 @@ The counter resets after a clean launch and whenever a new version is installed.
 ## Known limitations
 
 - **Meta Accounts Center** (*Accounts Center* screens) keeps its blue-gray background.
-- **Elevated surfaces in DMs** (photo picker header, sticker categories, sticker/GIF bar) stay dark gray:
-  they share their brightness range with input fields and buttons, which must stay visible.
+- **Cards inside black sheets** (for example tips in the sticker picker) lose their edge: only
+  search bars get an outline.
 - **System glass** buttons (back, close) are drawn by iOS and keep their look.
 - **Liquid Glass** is out of scope here: use [InstaNoLG](https://github.com/userinda12/InstaNoLG) alongside InstaOled.
 
@@ -149,10 +167,14 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 │   ├── Hooks/
 │   │   ├── ColorCreation.x     # dark grays become black at UIColor creation
 │   │   ├── Palette.x           # Instagram's DSPColor palette, IGDS list cells
-│   │   └── Messages.x          # direct messages
+│   │   ├── Messages.x          # direct messages
+│   │   └── Menu.x              # four taps on Home open the menu
+│   ├── Menu/
+│   │   └── ModsMenu.{h,m}      # the InstaOled sheet (status, mods, credits)
 │   └── Core/
 │       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
 │       ├── IOColor.h           # allocation-free color math and thresholds
+│       ├── Mods.{h,m}          # registry of installed hook groups (for the menu)
 │       └── SafeMode.{h,m}      # crash-loop protection
 ├── InstaOled.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version

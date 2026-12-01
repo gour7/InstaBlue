@@ -3,9 +3,10 @@
 #pragma once
 #import <UIKit/UIKit.h>
 
-// Instagram's dark background is #0C1014 (max component ~0.08). Its buttons are #25292E (~0.18)
-// and must stay visible, so thresholds are chosen around those two values.
-static const CGFloat IOBackgroundMaxBrightness = 0.10;  // creation-time and layer remapping
+// Instagram's dark background is #0C1014 (~0.08) and its elevated surfaces (sheets, sticker and
+// photo pickers) are #191C1F (~0.12). Its buttons are #25292E (~0.18) and #2B3036 (~0.21) and must
+// stay visible, so the threshold sits between the two groups.
+static const CGFloat IOBackgroundMaxBrightness = 0.13;  // creation-time and layer remapping
 static const CGFloat IOViewMaxBrightness       = 0.20;  // UIView backgrounds (class-filtered)
 static const CGFloat IOMaxChroma               = 0.06;  // "neutral": max - min component
 static const CGFloat IOMinOpaqueAlpha          = 0.98;

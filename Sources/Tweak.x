@@ -3,6 +3,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import "Core/OLEDManager.h"
 #import "Core/SafeMode.h"
+#import "Core/Mods.h"
 
 // Forced dark mode, including windows created later (alerts, menus).
 %hook UIWindow
@@ -21,6 +22,11 @@
 - (void)setBackgroundColor:(UIColor *)color {
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
     %orig(remapped ?: color);
+}
+// Search bars get a thin outline once on screen, so they stay visible on black.
+- (void)didMoveToWindow {
+    %orig;
+    if (self.window) [[OLEDManager shared] outlineSearchBarIfNeeded:self];
 }
 %end
 
@@ -60,6 +66,13 @@
         if (safe == IOSafeLevelDisabled) return;
         [OLEDManager shared];
         %init;
-        if (safe == IOSafeLevelNormal) %init(Layers);
+        IOModMark(IOModForcedDark);
+        IOModMark(IOModViewRemap);
+        IOModMark(IOModKeyboard);
+        IOModMark(IOModSearchOutline);
+        if (safe == IOSafeLevelNormal) {
+            %init(Layers);
+            IOModMark(IOModLayers);
+        }
     }
 }
