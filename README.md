@@ -29,3 +29,14 @@ En local : `./build.sh` (Theos requis, `THEOS` défini).
 Les fonds sombres sont détectés d'après leur couleur ; certaines zones peuvent rester grises
 (vues système, couleurs posées directement sur le calque). Prochaine étape : cibler les couleurs
 de thème d'Instagram à partir d'un dump de l'IPA décryptée.
+
+## Outil de diagnostic
+
+`tools/dump/` contient **InstaOledDump**, une dylib séparée à injecter temporairement
+(Release `dump-vX.Y.Z`) :
+
+- au lancement, elle liste les classes de couleurs/thème d'Instagram et ouvre le menu de partage
+  avec le fichier `.txt` ;
+- appui long à 3 doigts : dump de l'écran affiché (arbre des vues + couleurs de fond).
+
+Les fichiers sont aussi enregistrés dans `Documents/InstaOledDump/`. À retirer une fois le fichier envoyé.
