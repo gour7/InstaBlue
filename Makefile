@@ -11,8 +11,11 @@ InstaOled_FILES = \
 	Sources/Hooks/ColorCreation.x \
 	Sources/Hooks/Palette.x \
 	Sources/Hooks/Messages.x \
+	Sources/Hooks/Menu.x \
 	Sources/Core/OLEDManager.m \
-	Sources/Core/SafeMode.m
+	Sources/Core/SafeMode.m \
+	Sources/Core/Mods.m \
+	Sources/Menu/ModsMenu.m
 
 IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
 

@@ -3,6 +3,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import "Core/OLEDManager.h"
 #import "Core/SafeMode.h"
+#import "Core/Mods.h"
 
 // Forced dark mode, including windows created later (alerts, menus).
 %hook UIWindow
@@ -60,6 +61,12 @@
         if (safe == IOSafeLevelDisabled) return;
         [OLEDManager shared];
         %init;
-        if (safe == IOSafeLevelNormal) %init(Layers);
+        IOModMark(IOModForcedDark);
+        IOModMark(IOModViewRemap);
+        IOModMark(IOModKeyboard);
+        if (safe == IOSafeLevelNormal) {
+            %init(Layers);
+            IOModMark(IOModLayers);
+        }
     }
 }

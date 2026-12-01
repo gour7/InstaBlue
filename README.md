@@ -23,6 +23,7 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - [Compatibility](#compatibility)
 - [Installation](#installation)
 - [How it works](#how-it-works)
+- [In-app menu](#in-app-menu)
 - [Safe mode](#safe-mode)
 - [Known limitations](#known-limitations)
 - [Building](#building)
@@ -39,6 +40,7 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - **Dark keyboard** in every text field.
 - **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) and input fields are left untouched.
 - **Always on, zero settings.**
+- **In-app menu**: tap **Home four times** to see the version, the active mods and the credits.
 - **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) disables risky hooks if Instagram fails to launch.
 
@@ -100,6 +102,21 @@ Guard rails:
 - **Hot paths are cheap**: layer and gradient hooks read color components without allocating and
   bail out before any view lookup; class decisions are cached per `Class`.
 
+## In-app menu
+
+Tap the **Home** tab four times in a row (less than half a second between taps) to open the
+InstaOled sheet:
+
+| Section | Content |
+|---|---|
+| Status | InstaOled version and safe-mode state |
+| Active mods | Every hook group, with a check mark when it is actually installed on this device |
+| Companion tweaks | Whether [InstaNoLG](https://github.com/userinda12/InstaNoLG) is loaded (tap to open its page) |
+| Credits | Author, tools, link to this repository |
+
+The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
+right-to-left languages), so it keeps working when Instagram renames its tab bar classes.
+
 ## Safe mode
 
 If Instagram crashes within 15 seconds of launching several times in a row, InstaOled backs off
@@ -149,10 +166,14 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 │   ├── Hooks/
 │   │   ├── ColorCreation.x     # dark grays become black at UIColor creation
 │   │   ├── Palette.x           # Instagram's DSPColor palette, IGDS list cells
-│   │   └── Messages.x          # direct messages
+│   │   ├── Messages.x          # direct messages
+│   │   └── Menu.x              # four taps on Home open the menu
+│   ├── Menu/
+│   │   └── ModsMenu.{h,m}      # the InstaOled sheet (status, mods, credits)
 │   └── Core/
 │       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
 │       ├── IOColor.h           # allocation-free color math and thresholds
+│       ├── Mods.{h,m}          # registry of installed hook groups (for the menu)
 │       └── SafeMode.{h,m}      # crash-loop protection
 ├── InstaOled.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version

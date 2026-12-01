@@ -1,0 +1,19 @@
+#import <Foundation/Foundation.h>
+
+// Registry of the hook groups that were actually installed, for the in-app menu.
+typedef NS_ENUM(NSInteger, IOMod) {
+    IOModForcedDark = 0,   // forced dark mode on every window
+    IOModViewRemap,        // dark-gray view backgrounds -> black
+    IOModColorCreation,    // dark grays become black when a UIColor is created
+    IOModPalette,          // Instagram's DSPColor palette
+    IOModListCells,        // IGDS list cells (Settings)
+    IOModLayers,           // CALayer backgrounds and CAGradientLayer stops
+    IOModMessages,         // direct messages containers
+    IOModKeyboard,         // dark keyboard
+    IOModCount
+};
+
+void IOModMark(IOMod mod);
+BOOL IOModIsActive(IOMod mod);
+NSString *IOModTitle(IOMod mod);
+NSString *IOModDetail(IOMod mod);

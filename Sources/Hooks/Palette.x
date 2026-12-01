@@ -6,6 +6,7 @@
 #import "../Core/OLEDManager.h"
 #import "../Core/IOColor.h"
 #import "../Core/SafeMode.h"
+#import "../Core/Mods.h"
 
 static inline BOOL IOARGBIsBackground(uint32_t argb) {
     if (((argb >> 24) & 0xFF) < 0xFA) return NO;   // opaque only
@@ -61,7 +62,13 @@ static inline BOOL IOARGBIsBackground(uint32_t argb) {
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
-        if (objc_getClass("DSPColor"))         %init(DSP);
-        if (objc_getClass("IGDSListCellView")) %init(ListCell);
+        if (objc_getClass("DSPColor")) {
+            %init(DSP);
+            IOModMark(IOModPalette);
+        }
+        if (objc_getClass("IGDSListCellView")) {
+            %init(ListCell);
+            IOModMark(IOModListCells);
+        }
     }
 }
