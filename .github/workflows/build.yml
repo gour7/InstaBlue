@@ -63,7 +63,6 @@ jobs:
         run: |
           echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
           echo "DUMP_VERSION=$(grep '^Version:' tools/dump/control | cut -d' ' -f2)" >> "$GITHUB_ENV"
-          echo "NOGLASS_VERSION=$(grep '^Version:' NoGlass/control | cut -d' ' -f2)" >> "$GITHUB_ENV"
 
       - name: Build (rootless)
         run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
@@ -87,24 +86,6 @@ jobs:
         with:
           name: InstaOled
           path: out/
-
-      # InstaOledNoGlass: separate tweak, works alone or next to InstaOled.
-      - name: Build InstaOledNoGlass
-        working-directory: NoGlass
-        run: |
-          mkdir -p ../out-noglass
-          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
-          cp .theos/obj/InstaOledNoGlass.dylib "../out-noglass/InstaOledNoGlass_${NOGLASS_VERSION}.dylib"
-          cp packages/*.deb ../out-noglass/
-          rm -rf packages
-          make clean package FINALPACKAGE=1
-          cp packages/*.deb ../out-noglass/
-          ls -la ../out-noglass
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: InstaOledNoGlass
-          path: out-noglass/
 
       # Diagnostic tool (separate dylib, never shipped inside InstaOled).
       - name: Build diagnostic tool
@@ -139,26 +120,6 @@ jobs:
           See the README for details."
           fi
           gh release upload "$TAG" out/* --clobber
-
-      - name: Publish InstaOledNoGlass release
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="noglass-v${NOGLASS_VERSION}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaOledNoGlass $NOGLASS_VERSION" \
-              --notes "Turns off Liquid Glass in Instagram. Works on its own or together with InstaOled.
-
-          | File | Use |
-          |---|---|
-          | \`InstaOledNoGlass_${NOGLASS_VERSION}.dylib\` | Sideloading: inject into a decrypted IPA. No Substrate/ElleKit needed. |
-          | \`com.instaoled.noglass_${NOGLASS_VERSION}_iphoneos-arm64.deb\` | Rootless jailbreak |
-          | \`com.instaoled.noglass_${NOGLASS_VERSION}_iphoneos-arm.deb\` | Rootful jailbreak |
-
-          See the README for details."
-          fi
-          gh release upload "$TAG" out-noglass/* --clobber
 
       - name: Publish diagnostic tool release
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
