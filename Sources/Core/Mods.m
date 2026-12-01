@@ -20,6 +20,7 @@ NSString *IOModTitle(IOMod mod) {
         case IOModLayers:        return @"Layers & gradients";
         case IOModMessages:      return @"Direct messages";
         case IOModKeyboard:      return @"Dark keyboard";
+        case IOModSearchOutline: return @"Search bar outlines";
         default:                 return @"";
     }
 }
@@ -34,6 +35,7 @@ NSString *IOModDetail(IOMod mod) {
         case IOModLayers:        return @"Layer backgrounds and gradient stops";
         case IOModMessages:      return @"Threads black, received bubbles dark gray";
         case IOModKeyboard:      return @"Dark keyboard in every text field";
+        case IOModSearchOutline: return @"Thin outline so search bars stay visible on black";
         default:                 return @"";
     }
 }

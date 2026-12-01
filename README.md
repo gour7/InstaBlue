@@ -38,7 +38,8 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - **Forced dark mode** across the whole app, including alerts and menus.
 - **Readable DMs**: the thread background is black, received bubbles stay a very dark gray.
 - **Dark keyboard** in every text field.
-- **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) and input fields are left untouched.
+- **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) are left untouched.
+- **Search bars keep their shape**: a thin outline keeps them visible once their background turns black.
 - **Always on, zero settings.**
 - **In-app menu**: tap **Home four times** to see the version, the active mods and the credits.
 - **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
@@ -87,16 +88,16 @@ layer catches what the previous one misses:
 
 | Layer | Source | What it does |
 |---|---|---|
-| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 10 % brightness (`#0C1014` and neighbours) is created as black, alpha kept. Covers almost every screen at once. |
+| Color creation | `Sources/Hooks/ColorCreation.x` | Any near-neutral gray darker than 13 % brightness (the `#0C1014` background, the `#191C1F` sheets and pickers, and their neighbours) is created as black, alpha kept. Covers almost every screen at once. |
 | Design-system palette | `Sources/Hooks/Palette.x` | Instagram's `DSPColor` palette: the dark background value and its *elevated* variant become black at creation. |
 | Views | `Sources/Tweak.x` | `-[UIView setBackgroundColor:]`: dark grays up to 20 % brightness on Instagram's own views and public UIKit containers. |
 | Layers | `Sources/Tweak.x` | `CALayer` backgrounds and `CAGradientLayer` stops set without going through a view. |
-| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode. |
+| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode, search bar outlines. |
 
 Guard rails:
 
 - **Neutral only**: colors whose components differ by more than 0.06 (accents, blues, purples…) are never touched.
-- **Brightness thresholds** keep buttons (`#25292E`, about 18 %) and elevated surfaces visible.
+- **Brightness thresholds** keep buttons (`#25292E` about 18 %, `#2B3036` about 21 %) visible.
 - **Opaque only** for views and layers: translucent scrims and veils are left alone.
 - **Excluded**: images, videos, camera, blur and glass views, keyboard, status bar, controls (for layers) and DM bubbles.
 - **Hot paths are cheap**: layer and gradient hooks read color components without allocating and
@@ -132,8 +133,8 @@ The counter resets after a clean launch and whenever a new version is installed.
 ## Known limitations
 
 - **Meta Accounts Center** (*Accounts Center* screens) keeps its blue-gray background.
-- **Elevated surfaces in DMs** (photo picker header, sticker categories, sticker/GIF bar) stay dark gray:
-  they share their brightness range with input fields and buttons, which must stay visible.
+- **Cards inside black sheets** (for example tips in the sticker picker) lose their edge: only
+  search bars get an outline.
 - **System glass** buttons (back, close) are drawn by iOS and keep their look.
 - **Liquid Glass** is out of scope here: use [InstaNoLG](https://github.com/userinda12/InstaNoLG) alongside InstaOled.
 

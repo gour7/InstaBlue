@@ -10,6 +10,7 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModLayers,           // CALayer backgrounds and CAGradientLayer stops
     IOModMessages,         // direct messages containers
     IOModKeyboard,         // dark keyboard
+    IOModSearchOutline,    // thin outline around search bars
     IOModCount
 };
 

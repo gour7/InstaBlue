@@ -23,6 +23,11 @@
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
     %orig(remapped ?: color);
 }
+// Search bars get a thin outline once on screen, so they stay visible on black.
+- (void)didMoveToWindow {
+    %orig;
+    if (self.window) [[OLEDManager shared] outlineSearchBarIfNeeded:self];
+}
 %end
 
 // Dark keyboard.
@@ -64,6 +69,7 @@
         IOModMark(IOModForcedDark);
         IOModMark(IOModViewRemap);
         IOModMark(IOModKeyboard);
+        IOModMark(IOModSearchOutline);
         if (safe == IOSafeLevelNormal) {
             %init(Layers);
             IOModMark(IOModLayers);
