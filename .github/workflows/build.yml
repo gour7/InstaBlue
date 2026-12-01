@@ -59,8 +59,10 @@ jobs:
           git -C "$HOME/theos-sdks" checkout -q "$SDKS_COMMIT"
           cp -R "$HOME/theos-sdks/$SDK_NAME" "$THEOS/sdks/"
 
-      - name: Read version
-        run: echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
+      - name: Read versions
+        run: |
+          echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
+          echo "NOLG_VERSION=$(grep '^Version:' NoLG/control | cut -d' ' -f2)" >> "$GITHUB_ENV"
 
       - name: Build (rootless)
         run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
@@ -85,6 +87,24 @@ jobs:
           name: InstaOled
           path: out/
 
+      # InstaNoLG: separate dylib and packages, works alone or next to InstaOled.
+      - name: Build InstaNoLG
+        working-directory: NoLG
+        run: |
+          mkdir -p ../out-nolg
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          cp .theos/obj/InstaNoLG.dylib "../out-nolg/InstaNoLG_${NOLG_VERSION}.dylib"
+          cp packages/*.deb ../out-nolg/
+          rm -rf packages
+          make clean package FINALPACKAGE=1
+          cp packages/*.deb ../out-nolg/
+          ls -la ../out-nolg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InstaNoLG
+          path: out-nolg/
+
       # Releases: on a v* tag, on main, or on manual runs.
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
@@ -105,3 +125,23 @@ jobs:
           See the README for details."
           fi
           gh release upload "$TAG" out/* --clobber
+
+      - name: Publish InstaNoLG release
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="nolg-v${NOLG_VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaNoLG $NOLG_VERSION" \
+              --notes "Turns off Liquid Glass in Instagram. Works on its own or together with InstaOled.
+
+          | File | Use |
+          |---|---|
+          | \`InstaNoLG_${NOLG_VERSION}.dylib\` | Sideloading: inject into a decrypted IPA. No Substrate/ElleKit needed. |
+          | \`com.instanolg.tweak_${NOLG_VERSION}_iphoneos-arm64.deb\` | Rootless jailbreak |
+          | \`com.instanolg.tweak_${NOLG_VERSION}_iphoneos-arm.deb\` | Rootful jailbreak |
+
+          See the README for details."
+          fi
+          gh release upload "$TAG" out-nolg/* --clobber

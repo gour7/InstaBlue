@@ -3,7 +3,8 @@
 #import <os/lock.h>
 #import <objc/runtime.h>
 
-static const CGFloat kBubbleGray = 0.11;   // received DM bubbles: ~#1C1C1C, kept distinguishable
+// Received DM bubbles: #262626, above the black threshold (0.13) so they stay distinguishable.
+static const CGFloat kBubbleGray = 0.15;
 static const CGFloat kEpsilon    = 0.004;
 
 // Per-class cache, keyed by Class pointer.
@@ -27,7 +28,13 @@ static __thread BOOL sInside = NO;
     dispatch_once(&once, ^{
         sClassFlags = CFDictionaryCreateMutable(NULL, 0, NULL, NULL);
         sBlack   = [UIColor colorWithWhite:0.0 alpha:1.0];
-        sBubble  = [UIColor colorWithWhite:kBubbleGray alpha:1.0];
+        // Built from a CGColor so the color-creation hook never touches it.
+        CGColorSpaceRef srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+        CGFloat comps[4] = {kBubbleGray, kBubbleGray, kBubbleGray, 1.0};
+        CGColorRef bubble = CGColorCreate(srgb, comps);
+        sBubble  = [UIColor colorWithCGColor:bubble];
+        CGColorRelease(bubble);
+        CGColorSpaceRelease(srgb);
         sBlackCG = CGColorRetain(sBlack.CGColor);
         sDark    = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark];
         sAppPath = NSBundle.mainBundle.bundlePath;
@@ -235,25 +242,65 @@ static UIView *IOSearchField(UIView *bar) {
     return best;
 }
 
-- (void)outlineSearchBarIfNeeded:(UIView *)view {
-    if (!view.window || !(IOFlags(object_getClass(view)) & kSearch)) return;
-    // Wait one run-loop turn so the bar has been laid out and its corners are set.
+static CGColorRef IOOutlineColor(void) {
+    static CGColorRef outline;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ outline = CGColorRetain([UIColor colorWithWhite:1.0 alpha:0.18].CGColor); });
+    return outline;
+}
+
+static void IOApplyOutline(UIView *v) {
+    if (objc_getAssociatedObject(v, kOutlinedKey) || v.layer.borderWidth > 0) return;   // keep existing borders
+    v.layer.borderWidth = 1.0;
+    v.layer.borderColor = IOOutlineColor();
+    objc_setAssociatedObject(v, kOutlinedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+static BOOL IOIsBlackSurface(UIColor *color) {
+    if (!color) return NO;
+    CGFloat r, g, b, a;
+    UIColor *dark = [color resolvedColorWithTraitCollection:sDark];
+    return IOColorGetRGBA(dark, &r, &g, &b, &a) && a >= IOMinOpaqueAlpha && MAX(r, MAX(g, b)) <= 0.01;
+}
+
+// A card: rounded, black, smaller than the window, tall enough to be a surface, not a control,
+// not media (no image covering most of it).
+static BOOL IOIsBlackCard(UIView *v, UIWindow *window) {
+    CGSize s = v.bounds.size;
+    if (v.layer.cornerRadius < 8 || s.height < 44 || s.width < 80) return NO;
+    if (s.width >= CGRectGetWidth(window.bounds) - 4) return NO;
+    if ([v isKindOfClass:[UIControl class]] || [v isKindOfClass:[UIImageView class]]) return NO;
+    if (!IOIsBlackSurface(v.backgroundColor)) return NO;
+    for (UIView *sub in v.subviews) {
+        if ([sub isKindOfClass:[UIImageView class]] && !sub.hidden &&
+            sub.bounds.size.width * sub.bounds.size.height >= 0.6 * s.width * s.height) return NO;
+    }
+    return YES;
+}
+
+- (void)outlineIfNeeded:(UIView *)view {
+    if (!view.window) return;
+    uintptr_t flags = IOFlags(object_getClass(view));
+    BOOL search = flags & kSearch;
+    BOOL maybeCard = (flags & kRemappable) && view.layer.cornerRadius >= 8;
+    if (!search && !maybeCard) return;
+
+    // Wait one run-loop turn so the view has been laid out and styled.
     __weak UIView *weakView = view;
     dispatch_async(dispatch_get_main_queue(), ^{
-        UIView *bar = weakView;
-        if (!bar.window) return;
-        UIView *field = IOSearchField(bar);
-        if (!field && [bar isKindOfClass:NSClassFromString(@"UISearchTextField")]) {
-            field = bar;   // system search field: rounded by an image, give its layer the same radius
-            if (field.layer.cornerRadius < 6) field.layer.cornerRadius = 10;
+        UIView *v = weakView;
+        UIWindow *window = v.window;
+        if (!window) return;
+        if (search) {
+            UIView *field = IOSearchField(v);
+            if (!field && [v isKindOfClass:NSClassFromString(@"UISearchTextField")]) {
+                field = v;   // system search field: rounded by an image, give its layer the same radius
+                if (field.layer.cornerRadius < 6) field.layer.cornerRadius = 10;
+            }
+            if (field) IOApplyOutline(field);
+        } else if (IOIsBlackCard(v, window)) {
+            IOApplyOutline(v);
         }
-        if (!field || objc_getAssociatedObject(field, kOutlinedKey)) return;
-        static CGColorRef outline;
-        static dispatch_once_t once;
-        dispatch_once(&once, ^{ outline = CGColorRetain([UIColor colorWithWhite:1.0 alpha:0.18].CGColor); });
-        field.layer.borderWidth = 1.0;
-        field.layer.borderColor = outline;
-        objc_setAssociatedObject(field, kOutlinedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     });
 }
 
