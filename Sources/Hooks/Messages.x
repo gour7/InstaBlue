@@ -3,6 +3,7 @@
 #import <UIKit/UIKit.h>
 #import "../Core/OLEDManager.h"
 #import "../Core/SafeMode.h"
+#import "../Core/Prefs.h"
 #import "../Core/Mods.h"
 
 // Private Instagram classes, declared as UIView so the compiler knows their properties.
@@ -33,6 +34,7 @@
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         if (IOSafeModeLevel() == IOSafeLevelDisabled) return;
+        if (!IOPrefGet(IOPrefTheme)) return;
         BOOL any = NO;
         if (NSClassFromString(@"IGDirectThreadContainerView"))        { %init(DMThreadContainer); any = YES; }
         if (NSClassFromString(@"IGDirectMessageBubbleContainerView")) { %init(DMBubbleContainer); any = YES; }

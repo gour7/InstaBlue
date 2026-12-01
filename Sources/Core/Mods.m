@@ -1,6 +1,7 @@
 #import "Mods.h"
 
 static BOOL sActive[IOModCount];
+static NSUInteger sCount[IOModCount];
 
 void IOModMark(IOMod mod) {
     if (mod >= 0 && mod < IOModCount) sActive[mod] = YES;
@@ -8,6 +9,10 @@ void IOModMark(IOMod mod) {
 
 BOOL IOModIsActive(IOMod mod) {
     return mod >= 0 && mod < IOModCount && sActive[mod];
+}
+
+void IOModSetCount(IOMod mod, NSUInteger count) {
+    if (mod >= 0 && mod < IOModCount) sCount[mod] = count;
 }
 
 NSString *IOModTitle(IOMod mod) {
@@ -22,6 +27,9 @@ NSString *IOModTitle(IOMod mod) {
         case IOModKeyboard:      return @"Dark keyboard";
         case IOModSearchOutline: return @"Search bar outlines";
         case IOModCardOutline:   return @"Card outlines";
+        case IOModClassicDesign: return @"Classic design";
+        case IOModGlassEffects:  return @"Glass effects";
+        case IOModGlassSwitches: return @"Instagram glass switches";
         default:                 return @"";
     }
 }
@@ -38,6 +46,10 @@ NSString *IOModDetail(IOMod mod) {
         case IOModKeyboard:      return @"Dark keyboard in every text field";
         case IOModSearchOutline: return @"Thin outline so search bars stay visible on black";
         case IOModCardOutline:   return @"Thin outline around black cards and tips";
+        case IOModClassicDesign: return @"Asks iOS for the pre-Liquid Glass design";
+        case IOModGlassEffects:  return @"Glass effects become a regular blur";
+        case IOModGlassSwitches:
+            return [NSString stringWithFormat:@"%lu Liquid Glass switches turned off", (unsigned long)sCount[mod]];
         default:                 return @"";
     }
 }

@@ -4,12 +4,7 @@
 #define IO_VERSION "dev"
 #endif
 
-#ifndef IO_SAFEMODE_SUITE
-#define IO_SAFEMODE_SUITE "com.instaoled.safemode"
-#endif
-
-// Each tweak passes its own suite, so InstaOled and InstaNoLG keep separate crash counters.
-static NSString *const kSuite     = @IO_SAFEMODE_SUITE;
+static NSString *const kSuite     = @"com.instablue.safemode";
 static NSString *const kVersion   = @"version";
 static NSString *const kCrashes   = @"earlyCrashes";
 static NSString *const kLaunching = @"launching";

@@ -6,6 +6,7 @@
 #import "../Core/OLEDManager.h"
 #import "../Core/IOColor.h"
 #import "../Core/SafeMode.h"
+#import "../Core/Prefs.h"
 #import "../Core/Mods.h"
 
 static inline BOOL IOARGBIsBackground(uint32_t argb) {
@@ -62,6 +63,7 @@ static inline BOOL IOARGBIsBackground(uint32_t argb) {
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
+        if (!IOPrefGet(IOPrefTheme)) return;
         if (objc_getClass("DSPColor")) {
             %init(DSP);
             IOModMark(IOModPalette);

@@ -1,0 +1,78 @@
+#import "Prefs.h"
+
+NSString *const IOPrefDidChangeNotification = @"IOPrefDidChangeNotification";
+
+static NSString *IOPrefKey(IOPref pref) {
+    switch (pref) {
+        case IOPrefTheme:          return @"theme";
+        case IOPrefNoGlass:        return @"noGlass";
+        case IOPrefKeepAwake:      return @"keepAwake";
+        case IOPrefFastAnimations: return @"fastAnimations";
+        case IOPrefNoHaptics:      return @"noHaptics";
+        case IOPrefHideMetaAI:     return @"hideMetaAI";
+        default:                   return nil;
+    }
+}
+
+static NSUserDefaults *IODefaults(void) {
+    static NSUserDefaults *d;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        d = [[NSUserDefaults alloc] initWithSuiteName:@"com.instablue.prefs"];
+        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"keepAwake": @NO,
+                              @"fastAnimations": @NO, @"noHaptics": @NO, @"hideMetaAI": @NO}];
+    });
+    return d;
+}
+
+// Read once per launch for the hot paths, then kept in memory.
+static BOOL sCache[IOPrefCount];
+static dispatch_once_t sCacheOnce;
+
+static void IOLoadCache(void) {
+    dispatch_once(&sCacheOnce, ^{
+        for (NSInteger i = 0; i < IOPrefCount; i++) sCache[i] = [IODefaults() boolForKey:IOPrefKey(i)];
+    });
+}
+
+BOOL IOPrefGet(IOPref pref) {
+    if (pref < 0 || pref >= IOPrefCount) return NO;
+    IOLoadCache();
+    return sCache[pref];
+}
+
+void IOPrefSet(IOPref pref, BOOL value) {
+    if (pref < 0 || pref >= IOPrefCount) return;
+    IOLoadCache();
+    sCache[pref] = value;
+    [IODefaults() setBool:value forKey:IOPrefKey(pref)];
+    [[NSNotificationCenter defaultCenter] postNotificationName:IOPrefDidChangeNotification object:@(pref)];
+}
+
+BOOL IOPrefNeedsRestart(IOPref pref) {
+    return pref == IOPrefTheme || pref == IOPrefNoGlass;
+}
+
+NSString *IOPrefTitle(IOPref pref) {
+    switch (pref) {
+        case IOPrefTheme:          return @"Black theme";
+        case IOPrefNoGlass:        return @"Liquid Glass off";
+        case IOPrefKeepAwake:      return @"Keep screen awake";
+        case IOPrefFastAnimations: return @"Faster animations";
+        case IOPrefNoHaptics:      return @"No haptics";
+        case IOPrefHideMetaAI:     return @"Hide Meta AI";
+        default:                   return @"";
+    }
+}
+
+NSString *IOPrefDetail(IOPref pref) {
+    switch (pref) {
+        case IOPrefTheme:          return @"Pure black #000000 instead of Instagram's blue-gray";
+        case IOPrefNoGlass:        return @"Classic bars and buttons instead of Liquid Glass";
+        case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
+        case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";
+        case IOPrefNoHaptics:      return @"Turns off Instagram's vibrations";
+        case IOPrefHideMetaAI:     return @"Hides Meta AI buttons, shortcuts and bars";
+        default:                   return @"";
+    }
+}

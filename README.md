@@ -1,30 +1,19 @@
 <div align="center">
 
-# InstaOled
+# InstaBlue
 
-**A pure black (OLED) theme for Instagram on iOS — plus InstaNoLG, to turn off Liquid Glass.**
+**Pure black theme, Liquid Glass off and quality-of-life tweaks for Instagram on iOS.**
 
-Instagram's dark mode is a dark blue-gray (`#0C1014`). InstaOled turns it into true black `#000000`,
-so OLED pixels switch off: deeper contrast, less glare at night and a little battery saved.
+Instagram's dark mode is a dark blue-gray (`#0C1014`). InstaBlue turns it into true black `#000000`,
+so OLED pixels switch off, brings back classic bars and buttons instead of Liquid Glass, and adds a
+few small comforts. One dylib, sensible defaults, every feature switchable from an in-app menu.
 
-[![Build](https://github.com/userinda12/InstaOled/actions/workflows/build.yml/badge.svg)](https://github.com/userinda12/InstaOled/actions/workflows/build.yml)
-[![InstaOled](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=v*&label=InstaOled)](https://github.com/userinda12/InstaOled/releases?q=InstaOled&expanded=true)
-[![InstaNoLG](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=nolg-v*&label=InstaNoLG)](https://github.com/userinda12/InstaOled/releases?q=InstaNoLG&expanded=true)
+[![Build](https://github.com/userinda12/InstaBlue/actions/workflows/build.yml/badge.svg)](https://github.com/userinda12/InstaBlue/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/userinda12/InstaBlue?filter=v*&label=release)](https://github.com/userinda12/InstaBlue/releases/latest)
 
 </div>
 
 ---
-
-## Two tweaks, one repository
-
-| Tweak | What it does | Release tags |
-|---|---|---|
-| **InstaOled** | Pure black theme | `vX.Y.Z` |
-| **[InstaNoLG](#instanolg)** | Turns off Liquid Glass everywhere in Instagram | `nolg-vX.Y.Z` |
-
-Each one is a standalone dylib with its own `.deb` packages. Install either, or both: they hook
-different methods, define no shared Objective-C classes and keep separate safe-mode counters, so
-they never get in each other's way.
 
 ## Contents
 
@@ -34,7 +23,6 @@ they never get in each other's way.
 - [How it works](#how-it-works)
 - [In-app menu](#in-app-menu)
 - [Safe mode](#safe-mode)
-- [InstaNoLG](#instanolg)
 - [Known limitations](#known-limitations)
 - [Building](#building)
 - [Project layout](#project-layout)
@@ -44,60 +32,82 @@ they never get in each other's way.
 
 ## Features
 
-- **True black everywhere**: feed, profile, settings, notifications, lists, direct messages.
+**Black theme**
+
+- **True black everywhere**: feed, profile, settings, notifications, lists, direct messages,
+  sticker and photo pickers, sheets, Meta Accounts Center.
 - **Forced dark mode** across the whole app, including alerts and menus.
-- **Readable DMs**: the thread background is black, received bubbles stay a very dark gray.
+- **Readable DMs**: the thread background is black, received bubbles stay dark gray (`#262626`).
 - **Dark keyboard** in every text field.
 - **Buttons stay visible**: gray buttons (*Message*, *Following*, *Remove*…) are left untouched.
-- **Shapes stay readable**: search bars and black cards get a thin outline so they stay visible on black.
-- **Meta Accounts Center** turns black too (its dark teal is handled separately from Instagram's grays).
-- **Always on, zero settings.**
-- **In-app menu**: tap **Home four times** to see the version, Instagram compatibility, the active mods and the credits.
-- **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
-- **Crash-safe**: an automatic [safe mode](#safe-mode) disables risky hooks if Instagram fails to launch.
+- **Shapes stay readable**: search bars and black cards get a thin outline on black.
+
+**Liquid Glass off**
+
+- **Classic design** requested from iOS for Instagram.
+- **Glass effects** become a regular blur.
+- **Instagram's own Liquid Glass switches** are found at launch and turned off, so new Instagram
+  builds are covered without a rebuild.
+
+**Extras** (off by default, switch them on in the menu)
+
+- **Keep screen awake** while Instagram is open, even after a video ends.
+- **Faster animations**: transitions play 1.5x faster.
+- **No haptics**: turns off Instagram's vibrations.
+- **Hide Meta AI**: hides Meta AI buttons, shortcuts and bars.
+
+**Everything else**
+
+- **One dylib** with sensible defaults: black theme and Liquid Glass off are on, extras are off.
+- **In-app menu**: tap **Home four times** to switch features, check Instagram compatibility, see the active hooks and the credits.
+- **Standalone**: no Substrate or ElleKit required, ideal for sideloading.
+- **Crash-safe**: an automatic [safe mode](#safe-mode) backs off if Instagram fails to launch.
 
 ## Compatibility
 
 | | |
 |---|---|
 | Tested on | Instagram **457.0.0** · iOS **27.2.1** |
-| Minimum iOS | 14.0 |
+| Minimum iOS | 14.0 (Liquid Glass features only matter on iOS 26 and later) |
 | Architecture | arm64 |
 | Install methods | Sideloaded IPA, rootless jailbreak, rootful jailbreak |
 
 Instagram changes its internals often. Every hook is guarded (it only installs if the class or
-method exists), so a newer Instagram build degrades gracefully instead of crashing.
+method exists), so a newer Instagram build degrades gracefully instead of crashing. The menu tells
+you when your Instagram version has not been tested.
 
 ## Installation
 
-Download the files from the [releases](https://github.com/userinda12/InstaOled/releases):
-`vX.Y.Z` for InstaOled, `nolg-vX.Y.Z` for InstaNoLG.
+Download the files from the [latest release](https://github.com/userinda12/InstaBlue/releases/latest).
 
 | File | Use |
 |---|---|
-| `InstaOled_x.y.z.dylib` · `InstaNoLG_x.y.z.dylib` | Sideloading (no jailbreak) |
-| `com.instaoled.tweak_…_iphoneos-arm64.deb` · `com.instanolg.tweak_…_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
-| `com.instaoled.tweak_…_iphoneos-arm.deb` · `com.instanolg.tweak_…_iphoneos-arm.deb` | Rootful jailbreak |
+| `InstaBlue_x.y.z.dylib` | Sideloading (no jailbreak) |
+| `com.instablue.tweak_x.y.z_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
+| `com.instablue.tweak_x.y.z_iphoneos-arm.deb` | Rootful jailbreak |
 
 ### Sideloading (no jailbreak)
 
 1. Get a **decrypted** Instagram IPA.
-2. Open it in your signer (Feather, Sideloadly, Esign…) and add `InstaOled_x.y.z.dylib` and/or
-   `InstaNoLG_x.y.z.dylib` as tweaks.
+2. Open it in your signer (Feather, Sideloadly, Esign…) and add `InstaBlue_x.y.z.dylib` as a tweak.
    *Injecting Substrate/ElleKit is not needed.*
 3. Sign and install, then launch Instagram.
 
 ### Jailbroken devices
 
 Install the `.deb` that matches your jailbreak with your package manager (Sileo, Zebra…) or
-`dpkg -i`, then respring or restart Instagram.
+`dpkg -i`, then restart Instagram.
 
-> Upgrading from a build named *InstaBlack* (`com.instablack.tweak`)? Uninstall it first.
+> **Upgrading from InstaOled, InstaNoLG or InstaBlack?** On a jailbreak, the InstaBlue package
+> replaces them automatically. When sideloading, remove the old dylib from the IPA: InstaBlue
+> includes everything.
 
 ## How it works
 
-InstaOled hooks the Objective-C runtime directly (Logos `internal` generator), in layers. Each
-layer catches what the previous one misses:
+InstaBlue hooks the Objective-C runtime directly (Logos `internal` generator), in layers. Each
+layer catches what the previous one misses.
+
+### Black theme
 
 | Layer | Source | What it does |
 |---|---|---|
@@ -105,27 +115,55 @@ layer catches what the previous one misses:
 | Design-system palette | `Sources/Hooks/Palette.x` | Instagram's `DSPColor` palette: the dark background value and its *elevated* variant become black at creation. |
 | Views | `Sources/Tweak.x` | `-[UIView setBackgroundColor:]`: dark grays up to 20 % brightness on Instagram's own views and public UIKit containers. |
 | Layers | `Sources/Tweak.x` | `CALayer` backgrounds and `CAGradientLayer` stops set without going through a view. |
-| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers (received bubbles `#262626`), keyboard, forced dark mode, outlines for search bars and black cards. |
+| Special cases | `Sources/Hooks/*.x` | IGDS list cells (Settings), DM containers, keyboard, forced dark mode, outlines for search bars and black cards. |
 
 Guard rails:
 
-- **Neutral only**: colors whose components differ by more than 0.06 (accents, blues, purples…) are never touched.
-- **Brightness thresholds** keep buttons (`#25292E` about 18 %, `#2B3036` about 21 %) visible.
+- **Neutral grays and Meta's teal only**: accent colors (blues, purples…) are never touched.
+- **Brightness thresholds** keep buttons (`#25292E` about 18 %, `#2B3036` about 21 %) and separators visible.
 - **Opaque only** for views and layers: translucent scrims and veils are left alone.
 - **Excluded**: images, videos, camera, blur and glass views, keyboard, status bar, controls (for layers) and DM bubbles.
 - **Hot paths are cheap**: layer and gradient hooks read color components without allocating and
   bail out before any view lookup; class decisions are cached per `Class`.
 
+### Liquid Glass off
+
+Source: `Sources/Hooks/NoLiquidGlass.x`.
+
+| Layer | What it does |
+|---|---|
+| Classic design | Reports `UIDesignRequiresCompatibility = YES` for Instagram's bundle (`NSBundle` hook + main info dictionary), which asks iOS for the pre-Liquid Glass design on versions that honour it. |
+| Glass effects | `UIVisualEffectView -initWithEffect:` / `-setEffect:`: any `UIGlassEffect` becomes `UIBlurEffectStyleSystemChromeMaterial`; `UIGlassContainerEffect` is dropped. |
+| Instagram switches | At launch, scans only Instagram's own binaries for classes whose name hints at glass, config, experiments, gating or launcher settings, and forces their Liquid Glass getters off (`isLiquidGlass…Enabled`, `isSystemDefaultGlassEnabled`…). Getters named `…Disable…` or `…Killswitch…` are forced on instead, and `enableLiquidGlass` becomes a no-op. |
+
+The scan only reads class *names* for filtering and only walks the method lists of matching
+classes, so it stays fast even with Instagram's ~60 000 classes.
+
+### Extras
+
+Source: `Sources/Hooks/Extras.x`. They only rely on public UIKit behaviour.
+
+| Feature | How |
+|---|---|
+| Keep screen awake | `idleTimerDisabled` on activation; `-[UIApplication setIdleTimerDisabled:]` keeps it on when Instagram tries to turn it off. Applies live. |
+| Faster animations | Window layer `speed` set to 1.5 on every window. Applies live. |
+| No haptics | `UIImpactFeedbackGenerator`, `UISelectionFeedbackGenerator` and `UINotificationFeedbackGenerator` become silent (the menu's own tap still plays). Applies live. |
+| Hide Meta AI | Views whose class is a Meta AI entry point (`…MetaAI…` + `Button`, `Shortcut`, `Bar`, `Composer`, `Donut`, `EntryPoint`, `Pill`, `Chip`) are hidden and stay hidden. Applies to screens opened afterwards. |
+
+Preferences are stored in Instagram's sandbox (`com.instablue.prefs`). The black theme and
+Liquid Glass switches apply after restarting Instagram.
+
 ## In-app menu
 
 Tap the **Home** tab four times in a row (less than half a second between taps) to open the
-InstaOled sheet, with a light haptic tap:
+InstaBlue sheet, with a light haptic tap:
 
 | Section | Content |
 |---|---|
-| Status | InstaOled version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
-| Active mods | Every hook group, with a check mark when it is actually installed on this device |
-| Companion tweaks | Whether [InstaNoLG](#instanolg) is loaded (tap to open its documentation) |
+| Status | InstaBlue version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
+| Features | A switch for each feature: black theme, Liquid Glass off, keep screen awake, faster animations, no haptics, hide Meta AI |
+| Black theme · active hooks | Every theme hook group, with a check mark when it is actually installed on this device |
+| Liquid Glass off · active hooks | Classic design, glass effects, and how many Instagram glass switches were turned off |
 | Credits | Author, tools, link to this repository |
 
 The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
@@ -133,41 +171,28 @@ right-to-left languages), so it keeps working when Instagram renames its tab bar
 
 ## Safe mode
 
-If Instagram crashes within 15 seconds of launching several times in a row, InstaOled backs off
+If Instagram crashes within 15 seconds of launching several times in a row, InstaBlue backs off
 on its own:
 
 | Failed launches in a row | Effect |
 |---|---|
-| 2 | Color-creation, palette and layer hooks are disabled |
+| 2 | Color-creation, palette, layer and glass-switch hooks are disabled |
 | 4 | The tweak is fully disabled, Instagram runs untouched |
 
-The counter resets after a clean launch and whenever a new version is installed.
-
-## InstaNoLG
-
-Turns off Liquid Glass in Instagram. Lives in `NoLG/`, ships as its own dylib and packages
-(`nolg-vX.Y.Z` releases), works with or without InstaOled.
-
-| Layer | What it does |
-|---|---|
-| System design | Reports `UIDesignRequiresCompatibility = YES` for Instagram's bundle (`NSBundle` hook + main info dictionary), which asks iOS for the pre-Liquid Glass design on versions that honour it. |
-| Glass effects | `UIVisualEffectView -initWithEffect:` / `-setEffect:`: any `UIGlassEffect` becomes `UIBlurEffectStyleSystemChromeMaterial`; `UIGlassContainerEffect` is dropped. |
-| Instagram switches | At launch, scans only Instagram's own binaries for classes whose name hints at glass, config, experiments, gating or launcher settings, and forces their Liquid Glass getters off (`isLiquidGlass…Enabled`, `isSystemDefaultGlassEnabled`…). Getters named `…Disable…` or `…Killswitch…` are forced on instead, and `enableLiquidGlass` becomes a no-op. |
-
-Its safe mode has its own counter (`com.instanolg.safemode`): after 2 failed launches it stops
-patching Instagram's switches, after 4 it turns itself off.
-
-Apple announced that `UIDesignRequiresCompatibility` would go away. Where iOS ignores it, the
-effect and switch layers still apply, but some system-drawn controls may keep their glass look.
+The counter resets after a clean launch and whenever a new version is installed. The menu shows
+the current state.
 
 ## Known limitations
 
 - **Card outlines** are detected heuristically (rounded, black, smaller than the screen, not media):
   a few rounded containers may get an outline they did not need.
-- **System glass** buttons (back, close) are drawn by iOS and keep their look.
-- **Liquid Glass** is handled by [InstaNoLG](#instanolg), not by InstaOled.
+- **Classic design**: Apple announced that `UIDesignRequiresCompatibility` would go away. Where iOS
+  ignores it, the effect and switch layers still apply, but some system-drawn controls (back,
+  close) may keep their glass look.
+- Glass drawn by Instagram with custom shaders (not `UIGlassEffect`) is only removed if it sits
+  behind one of Instagram's switches.
 
-Found another gray area? Open an issue with a screenshot.
+Found a gray or glassy area? Open an issue with a screenshot.
 
 ## Building
 
@@ -183,9 +208,8 @@ and on Linux an iOS toolchain.
 
 ```sh
 export THEOS=~/theos
-./build.sh                                              # InstaOled.dylib + rootless .deb
-make clean package FINALPACKAGE=1                       # rootful .deb
-(cd NoLG && make clean package FINALPACKAGE=1)          # InstaNoLG
+./build.sh                              # InstaBlue.dylib + rootless .deb
+make clean package FINALPACKAGE=1       # rootful .deb
 ```
 
 ## Project layout
@@ -193,25 +217,24 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 ```
 .
 ├── Sources/
-│   ├── Tweak.x                 # entry point: forced dark mode, views, layers, keyboard
+│   ├── Tweak.x                 # entry point: forced dark mode, views, layers, keyboard, outlines
 │   ├── Hooks/
 │   │   ├── ColorCreation.x     # dark grays become black at UIColor creation
 │   │   ├── Palette.x           # Instagram's DSPColor palette, IGDS list cells
 │   │   ├── Messages.x          # direct messages
+│   │   ├── NoLiquidGlass.x     # classic design, glass effects, Instagram glass switches
+│   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   └── Menu.x              # four taps on Home open the menu
 │   ├── Menu/
-│   │   └── ModsMenu.{h,m}      # the InstaOled sheet (status, mods, credits)
+│   │   └── ModsMenu.{h,m}      # the InstaBlue sheet (status, feature switches, hooks, credits)
 │   └── Core/
-│       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
+│       ├── OLEDManager.{h,m}   # view / layer recoloring logic, class filter, outlines
 │       ├── IOColor.h           # allocation-free color math and thresholds
 │       ├── Mods.{h,m}          # registry of installed hook groups (for the menu)
-│       └── SafeMode.{h,m}      # crash-loop protection (shared by both tweaks)
-├── NoLG/                       # InstaNoLG tweak
-│   ├── Sources/Tweak.x         # system design, glass effects, Instagram switches
-│   ├── InstaNoLG.plist
-│   ├── control
-│   └── Makefile
-├── InstaOled.plist             # injection filter (com.burbn.instagram)
+│       ├── Prefs.{h,m}         # feature switches (com.instablue.prefs)
+│       ├── Extras.h            # helpers shared with the extras
+│       └── SafeMode.{h,m}      # crash-loop protection
+├── InstaBlue.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
 ├── Makefile
 └── build.sh
@@ -219,9 +242,9 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 
 ## Releasing
 
-1. Bump `Version:` in `control` (InstaOled) or `NoLG/control` (InstaNoLG).
+1. Bump `Version:` in `control`.
 2. Merge into `main`, or push a `vX.Y.Z` tag, or run the workflow manually.
-3. The workflow publishes `vX.Y.Z` and `nolg-vX.Y.Z` with the dylib and both `.deb` files each.
+3. The workflow publishes the `vX.Y.Z` release with the dylib and both `.deb` files.
    An existing tag only gets its files refreshed.
 
 ## Troubleshooting
@@ -229,12 +252,14 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 | Problem | What to do |
 |---|---|
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
-| Some screen is still gray | Open an issue with a screenshot of that screen. |
+| Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |
+| The menu does not open | Tap Home four times quickly; check the Instagram version shown once it opens. |
+| A feature switch has no effect | The black theme and Liquid Glass switches need an Instagram restart; Hide Meta AI applies to screens opened afterwards. |
 | Nothing changes at all | Check that the dylib was injected into the IPA you installed, and that it matches the device architecture (arm64). |
 
 ## Disclaimer
 
-InstaOled is an independent project. It is not affiliated with, endorsed by or sponsored by
-Instagram or Meta Platforms, Inc. *Instagram* is a trademark of its owner. Modifying the app may
-go against Instagram's terms of use; use it at your own risk. Never share decrypted IPAs or
-personal screenshots publicly.
+InstaBlue is an independent project. It is not affiliated with, endorsed by or sponsored by
+Instagram, Meta Platforms, Inc. or Apple Inc. *Instagram* and *Liquid Glass* are trademarks of
+their respective owners. Modifying the app may go against Instagram's terms of use; use it at
+your own risk. Never share decrypted IPAs or personal screenshots publicly.

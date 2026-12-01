@@ -1,10 +1,25 @@
-// InstaOled — pure black (OLED) theme for Instagram. Always on, no settings.
+// InstaBlue — entry point: pure black theme hooks (when enabled) and the always-on view hook.
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import "Core/OLEDManager.h"
 #import "Core/SafeMode.h"
 #import "Core/Mods.h"
+#import "Core/Prefs.h"
+#import "Core/Extras.h"
 
+static BOOL sThemeOn = NO;
+
+// Always installed: views appearing on screen (outlines for the theme, Meta AI hiding).
+%hook UIView
+- (void)didMoveToWindow {
+    %orig;
+    if (!self.window) return;
+    if (sThemeOn) [[OLEDManager shared] outlineIfNeeded:self];
+    IOHideMetaAIIfNeeded(self);
+}
+%end
+
+%group Theme
 // Forced dark mode, including windows created later (alerts, menus).
 %hook UIWindow
 - (void)makeKeyAndVisible {
@@ -23,11 +38,6 @@
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
     %orig(remapped ?: color);
 }
-// Search bars and black cards get a thin outline once on screen, so they stay visible on black.
-- (void)didMoveToWindow {
-    %orig;
-    if (self.window) [[OLEDManager shared] outlineIfNeeded:self];
-}
 %end
 
 // Dark keyboard.
@@ -40,6 +50,7 @@
 %hook UISearchBar
 - (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
 %end
+%end // Theme
 
 %group Layers
 // Backgrounds set directly on a layer, bypassing the view.
@@ -64,8 +75,12 @@
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
         IOSafeLevel safe = IOSafeModeLevel();
         if (safe == IOSafeLevelDisabled) return;
+        %init;   // always-on view hook
+
+        if (!IOPrefGet(IOPrefTheme)) return;
+        sThemeOn = YES;
         [OLEDManager shared];
-        %init;
+        %init(Theme);
         IOModMark(IOModForcedDark);
         IOModMark(IOModViewRemap);
         IOModMark(IOModKeyboard);
