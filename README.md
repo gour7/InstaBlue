@@ -2,29 +2,20 @@
 
 # InstaOled
 
-**A pure black (OLED) theme for Instagram on iOS — and an optional switch to turn off Liquid Glass.**
+**A pure black (OLED) theme for Instagram on iOS.**
 
 Instagram's dark mode is a dark blue-gray (`#0C1014`). InstaOled turns it into true black `#000000`,
 so OLED pixels switch off: deeper contrast, less glare at night and a little battery saved.
 
 [![Build](https://github.com/userinda12/InstaOled/actions/workflows/build.yml/badge.svg)](https://github.com/userinda12/InstaOled/actions/workflows/build.yml)
-[![InstaOled](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=v*&label=InstaOled)](https://github.com/userinda12/InstaOled/releases?q=InstaOled&expanded=true)
-[![InstaOledNoGlass](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=noglass-v*&label=InstaOledNoGlass)](https://github.com/userinda12/InstaOled/releases?q=NoGlass&expanded=true)
+[![Latest release](https://img.shields.io/github/v/release/userinda12/InstaOled?filter=v*&label=release)](https://github.com/userinda12/InstaOled/releases/latest)
 
 </div>
 
 ---
 
-## Two tweaks, one repository
-
-| Tweak | What it does | Release tags |
-|---|---|---|
-| **InstaOled** | Pure black theme | `vX.Y.Z` |
-| **InstaOledNoGlass** | Turns off Liquid Glass everywhere in Instagram | `noglass-vX.Y.Z` |
-
-Each one is a standalone dylib with its own `.deb` packages. Install either, or both: they hook
-different methods, define no Objective-C classes and keep separate safe-mode counters, so they
-never get in each other's way.
+> Want to turn off Liquid Glass too? See **[InstaNoLG](https://github.com/userinda12/InstaNoLG)**.
+> The two tweaks are independent and can be installed together.
 
 ## Contents
 
@@ -52,14 +43,6 @@ never get in each other's way.
 - **Standalone dylib**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) disables risky hooks if Instagram fails to launch.
 
-### InstaOledNoGlass
-
-- **System design**: opts Instagram into the pre-Liquid Glass design (`UIDesignRequiresCompatibility`)
-  on iOS versions that still honour it.
-- **Glass effects**: every `UIGlassEffect` becomes a regular material blur; glass container effects are dropped.
-- **Instagram's switches**: its own Liquid Glass flags (`isLiquidGlass…Enabled`, `isSystemDefaultGlassEnabled`,
-  `enableLiquidGlass`…) are discovered at runtime and forced off, so newer Instagram builds are covered without a rebuild.
-
 ## Compatibility
 
 | | |
@@ -74,20 +57,18 @@ method exists), so a newer Instagram build degrades gracefully instead of crashi
 
 ## Installation
 
-Download the files from the [releases](https://github.com/userinda12/InstaOled/releases):
-`vX.Y.Z` for InstaOled, `noglass-vX.Y.Z` for InstaOledNoGlass.
+Download the files from the [latest release](https://github.com/userinda12/InstaOled/releases/latest).
 
 | File | Use |
 |---|---|
-| `InstaOled_x.y.z.dylib` · `InstaOledNoGlass_x.y.z.dylib` | Sideloading (no jailbreak) |
-| `com.instaoled.tweak_…_iphoneos-arm64.deb` · `com.instaoled.noglass_…_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
-| `com.instaoled.tweak_…_iphoneos-arm.deb` · `com.instaoled.noglass_…_iphoneos-arm.deb` | Rootful jailbreak |
+| `InstaOled_x.y.z.dylib` | Sideloading (no jailbreak) |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm64.deb` | Rootless jailbreak (Dopamine, palera1n rootless) |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm.deb` | Rootful jailbreak |
 
 ### Sideloading (no jailbreak)
 
 1. Get a **decrypted** Instagram IPA.
-2. Open it in your signer (Feather, Sideloadly, Esign…), add `InstaOled_x.y.z.dylib` and/or
-   `InstaOledNoGlass_x.y.z.dylib` as tweaks.
+2. Open it in your signer (Feather, Sideloadly, Esign…) and add `InstaOled_x.y.z.dylib` as a tweak.
    *Injecting Substrate/ElleKit is not needed.*
 3. Sign and install, then launch Instagram.
 
@@ -130,9 +111,7 @@ on its own:
 | 2 | Color-creation, palette and layer hooks are disabled |
 | 4 | The tweak is fully disabled, Instagram runs untouched |
 
-The counter resets after a clean launch and whenever a new version is installed. InstaOledNoGlass
-has its own counter: at 2 failed launches it stops patching Instagram's switches (system design and
-effect hooks stay), at 4 it turns itself off.
+The counter resets after a clean launch and whenever a new version is installed.
 
 ## Diagnostic tool
 
@@ -154,9 +133,7 @@ Files are also saved in `Documents/InstaOledDump/`. Remove the tool once you hav
 - **Elevated surfaces in DMs** (photo picker header, sticker categories, sticker/GIF bar) stay dark gray:
   they share their brightness range with input fields and buttons, so they need exact values from a screen dump.
 - **System glass** buttons (back, close) are drawn by iOS and keep their look.
-- **InstaOledNoGlass on recent iOS**: Apple announced that `UIDesignRequiresCompatibility` would go away;
-  where iOS ignores it, the effect and Instagram-switch layers still apply, but some system-drawn
-  controls may keep their glass look.
+- **Liquid Glass** is out of scope here: use [InstaNoLG](https://github.com/userinda12/InstaNoLG) alongside InstaOled.
 
 Found another gray area? Open an issue with a screenshot and, ideally, a `screen-….txt` dump.
 
@@ -176,7 +153,6 @@ and on Linux an iOS toolchain.
 export THEOS=~/theos
 ./build.sh                                              # InstaOled.dylib + rootless .deb
 make clean package FINALPACKAGE=1                       # rootful .deb
-(cd NoGlass && make clean package FINALPACKAGE=1)       # InstaOledNoGlass
 (cd tools/dump && make clean all FINALPACKAGE=1)        # diagnostic tool
 ```
 
@@ -193,12 +169,7 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 │   └── Core/
 │       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
 │       ├── IOColor.h           # allocation-free color math and thresholds
-│       └── SafeMode.{h,m}      # crash-loop protection (shared by both tweaks)
-├── NoGlass/                    # InstaOledNoGlass tweak
-│   ├── Sources/NoGlass.x
-│   ├── InstaOledNoGlass.plist
-│   ├── control
-│   └── Makefile
+│       └── SafeMode.{h,m}      # crash-loop protection
 ├── tools/dump/                 # InstaOledDump diagnostic tool
 ├── InstaOled.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
@@ -208,10 +179,9 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 
 ## Releasing
 
-1. Bump `Version:` in `control` (InstaOled), `NoGlass/control` (InstaOledNoGlass) or
-   `tools/dump/control` (diagnostic tool).
+1. Bump `Version:` in `control` (and in `tools/dump/control` for the diagnostic tool).
 2. Merge into `main`, or push a `vX.Y.Z` tag, or run the workflow manually.
-3. The workflow publishes `vX.Y.Z`, `noglass-vX.Y.Z` and `dump-vX.Y.Z` with their files attached.
+3. The workflow publishes `vX.Y.Z` (and `dump-vX.Y.Z`) with their files attached.
    An existing tag only gets its files refreshed.
 
 ## Troubleshooting

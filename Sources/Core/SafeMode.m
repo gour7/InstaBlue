@@ -4,12 +4,8 @@
 #define IO_VERSION "dev"
 #endif
 
-#ifndef IO_SAFEMODE_SUITE
-#define IO_SAFEMODE_SUITE "com.instaoled.safemode"
-#endif
-
-// Each tweak passes its own suite, so InstaOled and InstaOledNoGlass keep separate counters.
-static NSString *const kSuite     = @IO_SAFEMODE_SUITE;
+// Own suite, so InstaOled never shares a crash counter with another tweak.
+static NSString *const kSuite     = @"com.instaoled.safemode";
 static NSString *const kVersion   = @"version";
 static NSString *const kCrashes   = @"earlyCrashes";
 static NSString *const kLaunching = @"launching";
