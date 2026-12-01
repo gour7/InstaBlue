@@ -25,14 +25,14 @@ env:
 jobs:
   build:
     # Linux : runners toujours disponibles (les runners macOS sont souvent saturés).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Installer les dépendances
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q fakeroot rsync libxml2
+          sudo apt-get install -y -q fakeroot rsync
           mkdir -p "$HOME/bin"
           curl -fsSL -o "$HOME/bin/ldid" "$LDID_URL"
           chmod +x "$HOME/bin/ldid"
