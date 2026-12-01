@@ -4,7 +4,12 @@
 #define IO_VERSION "dev"
 #endif
 
-static NSString *const kSuite     = @"com.instaoled.safemode";
+#ifndef IO_SAFEMODE_SUITE
+#define IO_SAFEMODE_SUITE "com.instaoled.safemode"
+#endif
+
+// Each tweak passes its own suite, so InstaOled and InstaOledNoGlass keep separate counters.
+static NSString *const kSuite     = @IO_SAFEMODE_SUITE;
 static NSString *const kVersion   = @"version";
 static NSString *const kCrashes   = @"earlyCrashes";
 static NSString *const kLaunching = @"launching";
@@ -29,7 +34,7 @@ IOSafeLevel IOSafeModeLevel(void) {
 
         level = crashes >= 4 ? IOSafeLevelDisabled : crashes >= 2 ? IOSafeLevelNoRisky : IOSafeLevelNormal;
         if (level != IOSafeLevelNormal)
-            NSLog(@"[InstaOled] safe mode %ld (%ld failed launches)", (long)level, (long)crashes);
+            NSLog(@"[%@] safe mode %ld (%ld failed launches)", kSuite, (long)level, (long)crashes);
 
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kStableAfter * NSEC_PER_SEC)),
                        dispatch_get_main_queue(), ^{

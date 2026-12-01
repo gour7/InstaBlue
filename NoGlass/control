@@ -1,0 +1,9 @@
+Package: com.instaoled.noglass
+Name: InstaOledNoGlass
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Turns off Liquid Glass in Instagram (classic bars and buttons)
+Maintainer: InstaOled
+Author: InstaOled
+Section: Tweaks
+Depends: mobilesubstrate
