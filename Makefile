@@ -7,7 +7,7 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = InstaOled
 InstaOled_FILES = Tweak.x Hooks/Messages.x OLEDManager.m
 InstaOled_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-function
-InstaOled_FRAMEWORKS = UIKit Foundation
+InstaOled_FRAMEWORKS = UIKit Foundation QuartzCore
 # Hooks via le runtime ObjC : la dylib ne dépend pas de CydiaSubstrate/ElleKit,
 # elle s'injecte donc directement dans l'IPA (Feather, Sideloadly, Esign…).
 InstaOled_LOGOS_DEFAULT_GENERATOR = internal

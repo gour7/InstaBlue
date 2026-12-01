@@ -1,5 +1,6 @@
 // InstaOled — thème OLED (noir pur) pour Instagram, toujours actif, sans réglages.
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import "OLEDManager.h"
 
 // Mode sombre forcé : y compris les fenêtres créées plus tard (alertes, menus).
@@ -19,6 +20,22 @@
 - (void)setBackgroundColor:(UIColor *)color {
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
     %orig(remapped ?: color);
+}
+%end
+
+// Fonds posés directement sur le calque, sans passer par la vue.
+%hook CALayer
+- (void)setBackgroundColor:(CGColorRef)color {
+    CGColorRef remapped = [[OLEDManager shared] remappedBackgroundForLayer:self color:color];
+    %orig(remapped ?: color);
+}
+%end
+
+// Dégradés gris foncés (haut de l'écran, transitions).
+%hook CAGradientLayer
+- (void)setColors:(NSArray *)colors {
+    NSArray *remapped = [[OLEDManager shared] remappedGradientColors:colors layer:self];
+    %orig(remapped ?: colors);
 }
 %end
 

@@ -4,6 +4,7 @@
 
 // Un « fond sombre à recolorer » est opaque, quasi neutre et de faible luminosité.
 static const CGFloat kMaxBrightness = 0.20;   // ex. #121212, #1C1C1E, #262626
+static const CGFloat kMaxLayerBrightness = 0.12;   // calques : plus strict, pour garder les boutons gris (#25292E)
 static const CGFloat kMaxChroma     = 0.06;   // exclut les couleurs vives / teintées
 static const CGFloat kMinAlpha      = 0.98;   // exclut voiles et scrims translucides
 static const CGFloat kBubbleGray    = 0.11;   // bulles de DM reçues : ~#1C1C1C
@@ -48,8 +49,7 @@ static uintptr_t IOComputeFlags(Class cls) {
     BOOL publicUIKit = [name hasPrefix:@"UI"];
     if (!(inApp || publicUIKit)) return f;
     if ([cls isSubclassOfClass:[UIVisualEffectView class]] ||
-        [cls isSubclassOfClass:[UIImageView class]] ||
-        [cls isSubclassOfClass:[UILabel class]]) return f;
+        [cls isSubclassOfClass:[UIImageView class]]) return f;
 
     static NSArray<NSString *> *bad;
     static dispatch_once_t once;
@@ -83,6 +83,17 @@ static BOOL IOIsInDirectBubble(UIView *view) {
 }
 
 #pragma mark - Couleur
+
+static BOOL IOComponents(UIColor *c, CGFloat *mx, CGFloat *mn, CGFloat *alpha) {
+    CGFloat r = 0, g = 0, b = 0, a = 0;
+    if (![c getRed:&r green:&g blue:&b alpha:&a]) {
+        CGFloat w = 0;
+        if (![c getWhite:&w alpha:&a]) return NO;
+        r = g = b = w;
+    }
+    *mx = MAX(r, MAX(g, b)); *mn = MIN(r, MIN(g, b)); *alpha = a;
+    return YES;
+}
 
 static BOOL IOIsDarkNeutral(UIColor *c) {
     CGFloat r = 0, g = 0, b = 0, a = 0;
@@ -122,6 +133,68 @@ static __thread BOOL sInside = NO;
     }
     sInside = NO;
     return result;
+}
+
+#pragma mark - Calques (CALayer / CAGradientLayer)
+
+// Vue « propriétaire » d'un calque : son délégué, ou celui d'un calque parent.
+static UIView *IOOwnerView(CALayer *layer) {
+    CALayer *l = layer;
+    for (int i = 0; l && i < 4; i++, l = l.superlayer) {
+        id d = l.delegate;
+        if ([d isKindOfClass:[UIView class]]) return d;
+    }
+    return nil;
+}
+
+static BOOL IOInControl(UIView *v) {
+    for (int i = 0; v && i < 3; i++, v = v.superview)
+        if ([v isKindOfClass:[UIControl class]]) return YES;
+    return NO;
+}
+
+- (CGColorRef)remappedBackgroundForLayer:(CALayer *)layer color:(CGColorRef)color {
+    if (sInside || !color || CGColorEqualToColor(color, sBlack.CGColor)) return NULL;
+    UIView *owner = IOOwnerView(layer);
+    if (!owner || !(IOFlags(object_getClass(owner)) & kRemappable)) return NULL;
+
+    sInside = YES;
+    CGColorRef result = NULL;
+    @try {
+        CGFloat mx, mn, a;
+        if (IOComponents([UIColor colorWithCGColor:color], &mx, &mn, &a) &&
+            a >= kMinAlpha && mx <= kMaxLayerBrightness && (mx - mn) <= kMaxChroma &&
+            !IOInControl(owner) && !IOIsInDirectBubble(owner))
+            result = sBlack.CGColor;
+    } @catch (__unused NSException *e) {
+        result = NULL;
+    }
+    sInside = NO;
+    return result;
+}
+
+// Dégradés (ex. haut de l'écran sous la barre de titre) : arrêts gris foncés -> noir, alpha conservé.
+- (NSArray *)remappedGradientColors:(NSArray *)colors layer:(CALayer *)layer {
+    if (sInside || colors.count == 0) return nil;
+    UIView *owner = IOOwnerView(layer);
+    if (!owner || !(IOFlags(object_getClass(owner)) & kRemappable)) return nil;
+
+    sInside = YES;
+    NSMutableArray *out = nil;
+    @try {
+        for (NSUInteger i = 0; i < colors.count; i++) {
+            CGColorRef c = (__bridge CGColorRef)colors[i];
+            CGFloat mx, mn, a;
+            if (!IOComponents([UIColor colorWithCGColor:c], &mx, &mn, &a)) continue;
+            if (mx > kMaxBrightness || (mx - mn) > kMaxChroma || mx < kEpsilon) continue;
+            if (!out) out = [colors mutableCopy];
+            out[i] = (__bridge id)[UIColor colorWithWhite:0.0 alpha:a].CGColor;
+        }
+    } @catch (__unused NSException *e) {
+        out = nil;
+    }
+    sInside = NO;
+    return out;
 }
 
 - (void)refreshBackgroundsInTree:(UIView *)root depth:(NSInteger)depth {
