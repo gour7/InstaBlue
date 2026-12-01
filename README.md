@@ -1,15 +1,31 @@
-# InstaBlack
+# InstaOled
 
-Tweak OLED (noir pur #000000) pour Instagram, sous forme de `.dylib` (Theos / Logos).
+Thème **OLED** (noir pur `#000000`) pour Instagram (`com.burbn.instagram`). Toujours actif, aucun réglage.
 
-**Statut : squelette non compilé et non testé.** Cible : Instagram 457.0.0 (`com.burbn.instagram`).
+- Mode sombre forcé dans toute l'app
+- Fonds gris foncés (`#121212`, `#1C1C1E`…) remplacés par du noir pur
+- DM : fond noir, bulles reçues en gris très foncé pour rester lisibles
+- Clavier sombre
 
-- Mode sombre forcé (`overrideUserInterfaceStyle`)
-- Recoloration conservatrice des fonds sombres des vues Instagram
-- Réglages dans `Preferences.m` (menu intégré à venir)
+## Installation
+
+Télécharger la dernière version dans **Releases** (ou l'artefact `InstaOled` du dernier build dans **Actions**).
+
+| Fichier | Usage |
+|---|---|
+| `InstaOled_x.y.z.dylib` | Sideload : injecter dans l'IPA avec Feather, Sideloadly, Esign… Pas besoin d'injecter Substrate/ElleKit (hooks via le runtime ObjC). |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm64.deb` | Jailbreak rootless (Dopamine, palera1n rootless) |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm.deb` | Jailbreak rootful |
 
 ## Compilation
-`./build.sh` (Theos requis), puis injecter `InstaBlack.dylib` dans l'IPA avec Feather (ElleKit/Substitute).
 
-## À faire
-Dumper les méthodes réelles (`IGColorProvider`, onglets, DM), clavier OLED, menu de réglages.
+GitHub Actions compile à chaque push, sous Linux (Theos, toolchain iOS et SDK iOS 16.5 en version figée). Dylib arm64.
+Pour publier une release : changer `Version:` dans `control`, puis pousser un tag `vX.Y.Z` (ou lancer le workflow à la main).
+
+En local : `./build.sh` (Theos requis, `THEOS` défini).
+
+## Limites
+
+Les fonds sombres sont détectés d'après leur couleur ; certaines zones peuvent rester grises
+(vues système, couleurs posées directement sur le calque). Prochaine étape : cibler les couleurs
+de thème d'Instagram à partir d'un dump de l'IPA décryptée.

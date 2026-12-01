@@ -1,9 +1,9 @@
-Package: com.instablack.tweak
-Name: InstaBlack
-Version: 0.1.0
+Package: com.instaoled.tweak
+Name: InstaOled
+Version: 1.0.0
 Architecture: iphoneos-arm
 Description: Thème OLED (noir pur) pour Instagram
-Maintainer: InstaBlack
-Author: InstaBlack
+Maintainer: InstaOled
+Author: InstaOled
 Section: Tweaks
 Depends: mobilesubstrate

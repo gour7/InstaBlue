@@ -1,23 +1,20 @@
-// InstaBlack — point d'entrée. Cible : com.burbn.instagram (testé sur aucune version : voir notes).
+// InstaOled — thème OLED (noir pur) pour Instagram, toujours actif, sans réglages.
 #import <UIKit/UIKit.h>
 #import "OLEDManager.h"
-#import "Preferences.h"
 
-%group Core
-
-// Mode sombre forcé : fenêtres créées dynamiquement incluses (alertes, menus, clavier).
+// Mode sombre forcé : y compris les fenêtres créées plus tard (alertes, menus).
 %hook UIWindow
 - (void)makeKeyAndVisible {
     %orig;
-    [[OLEDManager shared] applyForcedStyleToWindow:self];
+    [[OLEDManager shared] applyDarkToWindow:self];
 }
 - (void)becomeKeyWindow {
     %orig;
-    [[OLEDManager shared] applyForcedStyleToWindow:self];
+    [[OLEDManager shared] applyDarkToWindow:self];
 }
 %end
 
-// Recoloration conservatrice des fonds sombres des vues Instagram uniquement.
+// Fonds sombres (#121212, #1C1C1E…) -> noir pur.
 %hook UIView
 - (void)setBackgroundColor:(UIColor *)color {
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
@@ -25,11 +22,21 @@
 }
 %end
 
-%end // Core
+// Clavier sombre.
+%hook UITextField
+- (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
+%end
+%hook UITextView
+- (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
+%end
+%hook UISearchBar
+- (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
+%end
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.burbn.instagram"]) return;
-        %init(Core);
+        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        [OLEDManager shared];
+        %init;
     }
 }
