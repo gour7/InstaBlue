@@ -59,10 +59,8 @@ jobs:
           git -C "$HOME/theos-sdks" checkout -q "$SDKS_COMMIT"
           cp -R "$HOME/theos-sdks/$SDK_NAME" "$THEOS/sdks/"
 
-      - name: Read versions
-        run: |
-          echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
-          echo "DUMP_VERSION=$(grep '^Version:' tools/dump/control | cut -d' ' -f2)" >> "$GITHUB_ENV"
+      - name: Read version
+        run: echo "VERSION=$(grep '^Version:' control | cut -d' ' -f2)" >> "$GITHUB_ENV"
 
       - name: Build (rootless)
         run: make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
@@ -87,19 +85,6 @@ jobs:
           name: InstaOled
           path: out/
 
-      # Diagnostic tool (separate dylib, never shipped inside InstaOled).
-      - name: Build diagnostic tool
-        working-directory: tools/dump
-        run: |
-          make clean all FINALPACKAGE=1
-          mkdir -p ../../out-dump
-          cp .theos/obj/InstaOledDump.dylib "../../out-dump/InstaOledDump_${DUMP_VERSION}.dylib"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: InstaOledDump
-          path: out-dump/
-
       # Releases: on a v* tag, on main, or on manual runs.
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
@@ -120,21 +105,3 @@ jobs:
           See the README for details."
           fi
           gh release upload "$TAG" out/* --clobber
-
-      - name: Publish diagnostic tool release
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="dump-v${DUMP_VERSION}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
-              --title "InstaOledDump $DUMP_VERSION (diagnostics)" \
-              --notes "Diagnostic tool for InstaOled. Inject it temporarily next to InstaOled.
-
-          - On launch: dumps Instagram's color / theme / tab bar / glass / gating classes and opens the share sheet with the .txt file.
-          - Three-finger long press: dumps the current screen (view tree + background colors).
-
-          Files are also saved in Documents/InstaOledDump/. Remove it once you have sent the files."
-          fi
-          gh release upload "$TAG" out-dump/* --clobber
