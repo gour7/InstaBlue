@@ -3,6 +3,7 @@
 // the color takes to reach the screen. Buttons (#25292E) and elevated surfaces are brighter
 // than the threshold and are left alone.
 #import <UIKit/UIKit.h>
+#import "../Core/IOEnv.h"
 #import <objc/runtime.h>
 #import "../Core/IOColor.h"
 #import "../Core/SafeMode.h"
@@ -61,7 +62,7 @@ static BOOL IOClassImplements(Class cls, SEL sel) {
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
         if (!IOPrefGet(IOPrefTheme)) return;
         %init(ColorCreation);

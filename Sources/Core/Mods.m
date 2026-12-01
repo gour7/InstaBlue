@@ -27,7 +27,6 @@ NSString *IOModTitle(IOMod mod) {
         case IOModKeyboard:      return @"Dark keyboard";
         case IOModSearchOutline: return @"Search bar outlines";
         case IOModCardOutline:   return @"Card outlines";
-        case IOModClassicDesign: return @"Classic design";
         case IOModGlassEffects:  return @"Glass effects";
         case IOModGlassSwitches: return @"Instagram glass switches";
         default:                 return @"";
@@ -46,10 +45,9 @@ NSString *IOModDetail(IOMod mod) {
         case IOModKeyboard:      return @"Dark keyboard in every text field";
         case IOModSearchOutline: return @"Thin outline so search bars stay visible on black";
         case IOModCardOutline:   return @"Thin outline around black cards and tips";
-        case IOModClassicDesign: return @"Asks iOS for the pre-Liquid Glass design";
         case IOModGlassEffects:  return @"Glass effects become a regular blur";
         case IOModGlassSwitches:
-            return [NSString stringWithFormat:@"%lu Liquid Glass switches turned off", (unsigned long)sCount[mod]];
+            return [NSString stringWithFormat:@"%lu Liquid Glass options turned off", (unsigned long)sCount[mod]];
         default:                 return @"";
     }
 }

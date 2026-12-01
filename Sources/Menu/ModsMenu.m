@@ -13,7 +13,7 @@ static NSString *const kRepoURL = @"https://github.com/userinda12/InstaBlue";
 static NSString *const kTestedInstagram = @"457.";
 
 typedef NS_ENUM(NSInteger, IOSection) {
-    IOSectionStatus, IOSectionFeatures, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount
+    IOSectionStatus, IOSectionFeatures, IOSectionRecovery, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount
 };
 
 static NSString *IOInstagramVersion(void) {
@@ -59,6 +59,7 @@ static NSString *IOSafeModeText(void) {
     switch (section) {
         case IOSectionStatus:   return 3;
         case IOSectionFeatures: return IOPrefCount;
+        case IOSectionRecovery: return 2;
         case IOSectionTheme:    return IOModFirstGlass;
         case IOSectionGlass:    return IOModCount - IOModFirstGlass;
         case IOSectionCredits:  return 3;
@@ -70,6 +71,7 @@ static NSString *IOSafeModeText(void) {
     switch (section) {
         case IOSectionStatus:   return @"Status";
         case IOSectionFeatures: return @"Features";
+        case IOSectionRecovery: return @"Recovery";
         case IOSectionTheme:    return @"Black theme · active hooks";
         case IOSectionGlass:    return @"Liquid Glass off · active hooks";
         case IOSectionCredits:  return @"Credits";
@@ -85,9 +87,11 @@ static NSString *IOSafeModeText(void) {
         case IOSectionFeatures:
             return _restartNeeded ? @"Restart Instagram to apply the black theme and Liquid Glass changes."
                                   : @"Black theme and Liquid Glass changes apply after restarting Instagram.";
+        case IOSectionRecovery:
+            return @"If Instagram misbehaves, turn everything off and restart it, then re-enable features one by one.";
         case IOSectionCredits:
             return @"InstaBlue is an independent project, not affiliated with Instagram, Meta or Apple.\n"
-                    "Tap Home four times to open this menu.";
+                    "Open this menu: tap Home four times, or long-press anywhere with three fingers.";
         default:
             return nil;
     }
@@ -143,6 +147,13 @@ static NSString *IOSafeModeText(void) {
             cell.accessoryView = toggle;
             return cell;
         }
+        case IOSectionRecovery: {
+            UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleDefault];
+            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+            cell.textLabel.text = ip.row == 0 ? @"Turn everything off" : @"Reset to defaults";
+            cell.textLabel.textColor = ip.row == 0 ? UIColor.systemRedColor : UIColor.systemBlueColor;
+            return cell;
+        }
         case IOSectionTheme:
         case IOSectionGlass: {
             IOMod mod = (IOMod)(ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
@@ -186,6 +197,12 @@ static NSString *IOSafeModeText(void) {
 
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES];
+    if (ip.section == IOSectionRecovery) {
+        if (ip.row == 0) IOPrefTurnEverythingOff(); else IOPrefResetToDefaults();
+        _restartNeeded = YES;
+        [tv reloadSections:[NSIndexSet indexSetWithIndex:IOSectionFeatures] withRowAnimation:UITableViewRowAnimationAutomatic];
+        return;
+    }
     if (ip.section == IOSectionCredits && ip.row == 2)
         [UIApplication.sharedApplication openURL:[NSURL URLWithString:kRepoURL] options:@{} completionHandler:nil];
 }

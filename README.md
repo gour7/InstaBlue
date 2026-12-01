@@ -44,10 +44,8 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 
 **Liquid Glass off**
 
-- **Classic design** requested from iOS for Instagram.
 - **Glass effects** become a regular blur.
-- **Instagram's own Liquid Glass switches** are found at launch and turned off, so new Instagram
-  builds are covered without a rebuild.
+- **Instagram's own Liquid Glass options** are turned off (can be switched off separately).
 
 **Extras** (off by default, switch them on in the menu)
 
@@ -59,7 +57,8 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 **Everything else**
 
 - **One dylib** with sensible defaults: black theme and Liquid Glass off are on, extras are off.
-- **In-app menu**: tap **Home four times** to switch features, check Instagram compatibility, see the active hooks and the credits.
+- **In-app menu**: tap **Home four times** (or long-press anywhere with **three fingers**) to switch features, check Instagram compatibility, see the active hooks and the credits.
+- **Recovery**: *Turn everything off* and *Reset to defaults* in the menu, reachable from any screen.
 - **Standalone**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) backs off if Instagram fails to launch.
 
@@ -125,19 +124,23 @@ Guard rails:
 - **Excluded**: images, videos, camera, blur and glass views, keyboard, status bar, controls (for layers) and DM bubbles.
 - **Hot paths are cheap**: layer and gradient hooks read color components without allocating and
   bail out before any view lookup; class decisions are cached per `Class`.
+- **Main app only**: InstaBlue checks the exact bundle identifier and refuses to run inside
+  Instagram's app extensions, even if a signer injected it there.
 
 ### Liquid Glass off
 
-Source: `Sources/Hooks/NoLiquidGlass.x`.
+Source: `Sources/Hooks/NoLiquidGlass.x`. Deliberately narrow, so it cannot interfere with anything
+else in Instagram.
 
 | Layer | What it does |
 |---|---|
-| Classic design | Reports `UIDesignRequiresCompatibility = YES` for Instagram's bundle (`NSBundle` hook + main info dictionary), which asks iOS for the pre-Liquid Glass design on versions that honour it. |
 | Glass effects | `UIVisualEffectView -initWithEffect:` / `-setEffect:`: any `UIGlassEffect` becomes `UIBlurEffectStyleSystemChromeMaterial`; `UIGlassContainerEffect` is dropped. |
-| Instagram switches | At launch, scans only Instagram's own binaries for classes whose name hints at glass, config, experiments, gating or launcher settings, and forces their Liquid Glass getters off (`isLiquidGlass…Enabled`, `isSystemDefaultGlassEnabled`…). Getters named `…Disable…` or `…Killswitch…` are forced on instead, and `enableLiquidGlass` becomes a no-op. |
+| Instagram glass options (optional) | BOOL getters about Liquid Glass are forced to `NO`, and only on `IGDSLauncherConfig` (getters known from Instagram 457) and on classes whose own name contains `LiquidGlass`. A getter is only patched if the class implements it itself; nothing is ever forced to `YES`. |
 
-The scan only reads class *names* for filtering and only walks the method lists of matching
-classes, so it stays fast even with Instagram's ~60 000 classes.
+InstaBlue never modifies Instagram's `Info.plist`, never scans Instagram's configuration or
+experiment classes and never touches build, account or network logic. (Version 3.0.0 did patch
+the `Info.plist` in memory and scanned every configuration class; on a TestFlight build this
+made Instagram show its "update the beta" screen, so both were removed in 3.1.0.)
 
 ### Extras
 
@@ -155,15 +158,19 @@ Liquid Glass switches apply after restarting Instagram.
 
 ## In-app menu
 
-Tap the **Home** tab four times in a row (less than half a second between taps) to open the
-InstaBlue sheet, with a light haptic tap:
+Two ways to open the InstaBlue sheet (with a light haptic tap):
+
+- tap the **Home** tab four times in a row (less than half a second between taps);
+- **long-press anywhere with three fingers** for one second. This works on every screen, even a
+  full-screen message without the tab bar, so features can always be turned off.
 
 | Section | Content |
 |---|---|
 | Status | InstaBlue version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
-| Features | A switch for each feature: black theme, Liquid Glass off, keep screen awake, faster animations, no haptics, hide Meta AI |
+| Features | A switch for each feature: black theme, Liquid Glass off, Instagram glass options, keep screen awake, faster animations, no haptics, hide Meta AI |
 | Black theme · active hooks | Every theme hook group, with a check mark when it is actually installed on this device |
-| Liquid Glass off · active hooks | Classic design, glass effects, and how many Instagram glass switches were turned off |
+| Recovery | *Turn everything off* (every feature off, restart Instagram) and *Reset to defaults* |
+| Liquid Glass off · active hooks | Glass effects, and how many Instagram glass options were turned off |
 | Credits | Author, tools, link to this repository |
 
 The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
@@ -176,21 +183,22 @@ on its own:
 
 | Failed launches in a row | Effect |
 |---|---|
-| 2 | Color-creation, palette, layer and glass-switch hooks are disabled |
+| 2 | Color-creation, palette, layer and Instagram glass-option hooks are disabled |
 | 4 | The tweak is fully disabled, Instagram runs untouched |
 
 The counter resets after a clean launch and whenever a new version is installed. The menu shows
 the current state.
 
+Safe mode only sees crashes. If Instagram opens but behaves oddly (a blocking screen, a feature
+that misbehaves), long-press with three fingers, tap **Turn everything off** and restart Instagram.
+
 ## Known limitations
 
 - **Card outlines** are detected heuristically (rounded, black, smaller than the screen, not media):
   a few rounded containers may get an outline they did not need.
-- **Classic design**: Apple announced that `UIDesignRequiresCompatibility` would go away. Where iOS
-  ignores it, the effect and switch layers still apply, but some system-drawn controls (back,
-  close) may keep their glass look.
+- **System glass controls** (back, close) are drawn by iOS and may keep their glass look.
 - Glass drawn by Instagram with custom shaders (not `UIGlassEffect`) is only removed if it sits
-  behind one of Instagram's switches.
+  behind one of Instagram's Liquid Glass options.
 
 Found a gray or glassy area? Open an issue with a screenshot.
 
@@ -222,7 +230,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── ColorCreation.x     # dark grays become black at UIColor creation
 │   │   ├── Palette.x           # Instagram's DSPColor palette, IGDS list cells
 │   │   ├── Messages.x          # direct messages
-│   │   ├── NoLiquidGlass.x     # classic design, glass effects, Instagram glass switches
+│   │   ├── NoLiquidGlass.x     # glass effects, Instagram Liquid Glass options
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   └── Menu.x              # four taps on Home open the menu
 │   ├── Menu/
@@ -233,6 +241,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │       ├── Mods.{h,m}          # registry of installed hook groups (for the menu)
 │       ├── Prefs.{h,m}         # feature switches (com.instablue.prefs)
 │       ├── Extras.h            # helpers shared with the extras
+│       ├── IOEnv.h             # main-app-only check
 │       └── SafeMode.{h,m}      # crash-loop protection
 ├── InstaBlue.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
@@ -251,6 +260,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 
 | Problem | What to do |
 |---|---|
+| Instagram shows a blocking screen (e.g. "update the beta") | Long-press with three fingers, tap **Turn everything off**, restart Instagram, then re-enable features one by one. Make sure you use 3.1.0 or later. |
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
 | Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |
 | The menu does not open | Tap Home four times quickly; check the Instagram version shown once it opens. |

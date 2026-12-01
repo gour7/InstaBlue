@@ -1,5 +1,6 @@
 // InstaBlue — entry point: pure black theme hooks (when enabled) and the always-on view hook.
 #import <UIKit/UIKit.h>
+#import "Core/IOEnv.h"
 #import <QuartzCore/QuartzCore.h>
 #import "Core/OLEDManager.h"
 #import "Core/SafeMode.h"
@@ -72,7 +73,7 @@ static BOOL sThemeOn = NO;
 
 %ctor {
     @autoreleasepool {
-        if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (!IOIsInstagramApp()) return;
         IOSafeLevel safe = IOSafeModeLevel();
         if (safe == IOSafeLevelDisabled) return;
         %init;   // always-on view hook

@@ -73,6 +73,20 @@ jobs:
           file out/*.dylib
           "$THEOS/toolchain/linux/iphone/bin/otool" -L out/*.dylib
 
+      # Guard rails: catch a bad build before it becomes a release.
+      - name: Verify dylib
+        run: |
+          D="out/InstaBlue_${VERSION}.dylib"
+          T="$THEOS/toolchain/linux/iphone/bin"
+          file "$D" | grep -q "arm64" || { echo "not an arm64 dylib"; exit 1; }
+          if "$T/otool" -L "$D" | grep -qiE "substrate|ellekit|libhooker"; then
+            echo "must not depend on a hooking library (sideloading needs a standalone dylib)"; exit 1; fi
+          if [ -n "$("$T/nm" -gU "$D")" ]; then echo "must not export symbols"; exit 1; fi
+          "$T/otool" -l "$D" | grep -q "__mod_init_func" || { echo "no constructors: hooks would never install"; exit 1; }
+          if strings "$D" | grep -q "UIDesignRequiresCompatibility"; then
+            echo "must not patch Instagram's Info.plist"; exit 1; fi
+          echo "dylib OK"
+
       - name: Build (rootful)
         run: |
           rm -rf packages
