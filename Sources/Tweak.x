@@ -1,10 +1,10 @@
-// InstaOled — thème OLED (noir pur) pour Instagram, toujours actif, sans réglages.
+// InstaOled — pure black (OLED) theme for Instagram. Always on, no settings.
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
-#import "OLEDManager.h"
-#import "SafeMode.h"
+#import "Core/OLEDManager.h"
+#import "Core/SafeMode.h"
 
-// Mode sombre forcé : y compris les fenêtres créées plus tard (alertes, menus).
+// Forced dark mode, including windows created later (alerts, menus).
 %hook UIWindow
 - (void)makeKeyAndVisible {
     %orig;
@@ -16,7 +16,7 @@
 }
 %end
 
-// Fonds sombres (#121212, #1C1C1E…) -> noir pur.
+// Dark-gray view backgrounds (#121212, #1C1C1E…) -> pure black.
 %hook UIView
 - (void)setBackgroundColor:(UIColor *)color {
     UIColor *remapped = [[OLEDManager shared] remappedColorForColor:color view:self];
@@ -24,25 +24,7 @@
 }
 %end
 
-%group Layers
-// Fonds posés directement sur le calque, sans passer par la vue.
-%hook CALayer
-- (void)setBackgroundColor:(CGColorRef)color {
-    CGColorRef remapped = [[OLEDManager shared] remappedBackgroundForLayer:self color:color];
-    %orig(remapped ?: color);
-}
-%end
-
-// Dégradés gris foncés (haut de l'écran, transitions).
-%hook CAGradientLayer
-- (void)setColors:(NSArray *)colors {
-    NSArray *remapped = [[OLEDManager shared] remappedGradientColors:colors layer:self];
-    %orig(remapped ?: colors);
-}
-%end
-%end // Layers
-
-// Clavier sombre.
+// Dark keyboard.
 %hook UITextField
 - (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
 %end
@@ -52,6 +34,24 @@
 %hook UISearchBar
 - (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
 %end
+
+%group Layers
+// Backgrounds set directly on a layer, bypassing the view.
+%hook CALayer
+- (void)setBackgroundColor:(CGColorRef)color {
+    CGColorRef remapped = [[OLEDManager shared] remappedBackgroundForLayer:self color:color];
+    %orig(remapped ?: color);
+}
+%end
+
+// Dark-gray gradients (top of screens, transitions).
+%hook CAGradientLayer
+- (void)setColors:(NSArray *)colors {
+    NSArray *remapped = [[OLEDManager shared] remappedGradientColors:colors layer:self];
+    %orig(remapped ?: colors);
+}
+%end
+%end // Layers
 
 %ctor {
     @autoreleasepool {

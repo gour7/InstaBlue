@@ -1,9 +1,10 @@
+// Direct messages: thread and bubble containers are often built before their colors are final,
+// so their backgrounds are re-run through the filter once they are on screen.
 #import <UIKit/UIKit.h>
-#import "../OLEDManager.h"
-#import "../SafeMode.h"
+#import "../Core/OLEDManager.h"
+#import "../Core/SafeMode.h"
 
-// Classes privées d'Instagram : on les déclare comme UIView pour que le compilateur
-// connaisse leurs propriétés (window, subviews…). Elles ne sont hookées que si elles existent.
+// Private Instagram classes, declared as UIView so the compiler knows their properties.
 @interface IGDirectThreadContainerView : UIView
 @end
 @interface IGDirectMessageBubbleContainerView : UIView

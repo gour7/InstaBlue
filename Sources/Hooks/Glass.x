@@ -1,8 +1,8 @@
-// Liquid Glass : essai du verre système d'iOS à la place du verre maison d'Instagram,
-// via le réglage interne isSystemDefaultGlassEnabled (IGDSLauncherConfig, Instagram 457).
+// Liquid Glass: ask Instagram to use the system glass instead of its own, through its internal
+// isSystemDefaultGlassEnabled switch (IGDSLauncherConfig, Instagram 457). Experimental.
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
-#import "../SafeMode.h"
+#import "../Core/SafeMode.h"
 
 %group SystemGlass
 %hook IGDSLauncherConfig

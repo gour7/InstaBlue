@@ -5,12 +5,25 @@ INSTALL_TARGET_PROCESSES = Instagram
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = InstaOled
-InstaOled_FILES = Tweak.x Hooks/Messages.x Hooks/Palette.x Hooks/ColorCreation.x Hooks/Glass.x OLEDManager.m SafeMode.m
+
+InstaOled_FILES = \
+	Sources/Tweak.x \
+	Sources/Hooks/ColorCreation.x \
+	Sources/Hooks/Palette.x \
+	Sources/Hooks/Messages.x \
+	Sources/Hooks/Glass.x \
+	Sources/Core/OLEDManager.m \
+	Sources/Core/SafeMode.m
+
 IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
-InstaOled_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-function -DIO_VERSION='"$(IO_VERSION)"'
+
+InstaOled_CFLAGS = -fobjc-arc -fvisibility=hidden -Wno-deprecated-declarations -Wno-unused-function \
+	-DIO_VERSION='"$(IO_VERSION)"'
+InstaOled_LDFLAGS = -Wl,-dead_strip
 InstaOled_FRAMEWORKS = UIKit Foundation QuartzCore
-# Hooks via le runtime ObjC : la dylib ne dépend pas de CydiaSubstrate/ElleKit,
-# elle s'injecte donc directement dans l'IPA (Feather, Sideloadly, Esign…).
+
+# Hooks go through the Objective-C runtime: the dylib does not depend on CydiaSubstrate or
+# ElleKit, so it can be injected straight into a decrypted IPA (Feather, Sideloadly, Esign…).
 InstaOled_LOGOS_DEFAULT_GENERATOR = internal
 
 include $(THEOS_MAKE_PATH)/tweak.mk
