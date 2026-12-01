@@ -1,4 +1,4 @@
-// InstaBlack — thème OLED (noir pur) pour Instagram, toujours actif, sans réglages.
+// InstaOled — thème OLED (noir pur) pour Instagram, toujours actif, sans réglages.
 #import <UIKit/UIKit.h>
 #import "OLEDManager.h"
 

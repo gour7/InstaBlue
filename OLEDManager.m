@@ -36,7 +36,7 @@ static NSString *sAppPath;
 
 #pragma mark - Filtrage des classes
 
-static uintptr_t IBComputeFlags(Class cls) {
+static uintptr_t IOComputeFlags(Class cls) {
     uintptr_t f = kChecked;
     NSString *name = NSStringFromClass(cls);
 
@@ -63,28 +63,28 @@ static uintptr_t IBComputeFlags(Class cls) {
     return f | kRemappable;
 }
 
-static inline uintptr_t IBFlags(Class cls) {
+static inline uintptr_t IOFlags(Class cls) {
     os_unfair_lock_lock(&sLock);
     uintptr_t f = (uintptr_t)CFDictionaryGetValue(sClassFlags, (__bridge const void *)cls);
     os_unfair_lock_unlock(&sLock);
     if (f) return f;
-    f = IBComputeFlags(cls);   // calculé hors verrou (peut appeler du code ObjC)
+    f = IOComputeFlags(cls);   // calculé hors verrou (peut appeler du code ObjC)
     os_unfair_lock_lock(&sLock);
     CFDictionarySetValue(sClassFlags, (__bridge const void *)cls, (const void *)f);
     os_unfair_lock_unlock(&sLock);
     return f;
 }
 
-static BOOL IBIsInDirectBubble(UIView *view) {
+static BOOL IOIsInDirectBubble(UIView *view) {
     UIView *v = view;
     for (int i = 0; v && i < 3; i++, v = v.superview)
-        if (IBFlags(object_getClass(v)) & kBubble) return YES;
+        if (IOFlags(object_getClass(v)) & kBubble) return YES;
     return NO;
 }
 
 #pragma mark - Couleur
 
-static BOOL IBIsDarkNeutral(UIColor *c) {
+static BOOL IOIsDarkNeutral(UIColor *c) {
     CGFloat r = 0, g = 0, b = 0, a = 0;
     if (![c getRed:&r green:&g blue:&b alpha:&a]) {
         CGFloat w = 0;
@@ -95,7 +95,7 @@ static BOOL IBIsDarkNeutral(UIColor *c) {
     return a >= kMinAlpha && mx <= kMaxBrightness && (mx - mn) <= kMaxChroma;
 }
 
-static BOOL IBIsAlready(UIColor *c, CGFloat target) {
+static BOOL IOIsAlready(UIColor *c, CGFloat target) {
     CGFloat w = -1, a = 0;
     return [c getWhite:&w alpha:&a] && fabs(w - target) < kEpsilon && a >= kMinAlpha;
 }
@@ -106,16 +106,16 @@ static __thread BOOL sInside = NO;
 - (UIColor *)remappedColorForColor:(UIColor *)color view:(UIView *)view {
     // Chemin rapide : rien à faire, ou couleur déjà produite par nous.
     if (sInside || !color || !view || color == sBlack || color == sBubble) return nil;
-    if (!(IBFlags(object_getClass(view)) & kRemappable)) return nil;
+    if (!(IOFlags(object_getClass(view)) & kRemappable)) return nil;
 
     sInside = YES;
     UIColor *result = nil;
     @try {
         UIColor *dark = [color resolvedColorWithTraitCollection:sDark];
-        if (IBIsDarkNeutral(dark)) {
-            BOOL bubble = IBIsInDirectBubble(view);
+        if (IOIsDarkNeutral(dark)) {
+            BOOL bubble = IOIsInDirectBubble(view);
             CGFloat target = bubble ? kBubbleGray : 0.0;
-            if (!IBIsAlready(dark, target)) result = bubble ? sBubble : sBlack;
+            if (!IOIsAlready(dark, target)) result = bubble ? sBubble : sBlack;
         }
     } @catch (__unused NSException *e) {
         result = nil;

@@ -1,4 +1,4 @@
-name: Build InstaBlack
+name: Build InstaOled
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
       - name: Récupérer la dylib
         run: |
           mkdir -p out
-          cp "$(find .theos/obj -name 'InstaBlack.dylib' | head -1)" "out/InstaBlack_${VERSION}.dylib"
+          cp "$(find .theos/obj -name 'InstaOled.dylib' | head -1)" "out/InstaOled_${VERSION}.dylib"
           cp packages/*.deb out/
           lipo -info out/*.dylib
           otool -L out/*.dylib
@@ -62,7 +62,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: InstaBlack
+          name: InstaOled
           path: out/
 
       # Release GitHub : sur un tag v*, sur main, ou lancement manuel.
@@ -73,9 +73,9 @@ jobs:
         run: |
           TAG="v${VERSION}"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaBlack $VERSION" \
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "InstaOled $VERSION" \
               --notes "Thème OLED (noir pur) pour Instagram.
-          - \`InstaBlack_${VERSION}.dylib\` : à injecter dans l'IPA (Feather, Sideloadly, Esign…), sans substrate.
+          - \`InstaOled_${VERSION}.dylib\` : à injecter dans l'IPA (Feather, Sideloadly, Esign…), sans substrate.
           - \`*_iphoneos-arm64.deb\` : jailbreak rootless (Dopamine, palera1n).
           - \`*_iphoneos-arm.deb\` : jailbreak rootful."
           fi

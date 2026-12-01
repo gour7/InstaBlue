@@ -1,4 +1,4 @@
-# InstaBlack
+# InstaOled
 
 Thème **OLED** (noir pur `#000000`) pour Instagram (`com.burbn.instagram`). Toujours actif, aucun réglage.
 
@@ -9,13 +9,13 @@ Thème **OLED** (noir pur `#000000`) pour Instagram (`com.burbn.instagram`). Tou
 
 ## Installation
 
-Télécharger la dernière version dans **Releases** (ou l'artefact `InstaBlack` du dernier build dans **Actions**).
+Télécharger la dernière version dans **Releases** (ou l'artefact `InstaOled` du dernier build dans **Actions**).
 
 | Fichier | Usage |
 |---|---|
-| `InstaBlack_x.y.z.dylib` | Sideload : injecter dans l'IPA avec Feather, Sideloadly, Esign… Pas besoin d'injecter Substrate/ElleKit (hooks via le runtime ObjC). |
-| `com.instablack.tweak_x.y.z_iphoneos-arm64.deb` | Jailbreak rootless (Dopamine, palera1n rootless) |
-| `com.instablack.tweak_x.y.z_iphoneos-arm.deb` | Jailbreak rootful |
+| `InstaOled_x.y.z.dylib` | Sideload : injecter dans l'IPA avec Feather, Sideloadly, Esign… Pas besoin d'injecter Substrate/ElleKit (hooks via le runtime ObjC). |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm64.deb` | Jailbreak rootless (Dopamine, palera1n rootless) |
+| `com.instaoled.tweak_x.y.z_iphoneos-arm.deb` | Jailbreak rootful |
 
 ## Compilation
 
