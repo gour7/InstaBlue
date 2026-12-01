@@ -1,4 +1,4 @@
-// Instagram's design-system palette (Instagram 457, found with InstaOledDump).
+// Instagram's design-system palette (Instagram 457, found with a runtime class dump).
 // DSPColor stores a light and a dark ARGB value per color; the dark background value
 // (#0C1014 family) and its "elevated" variant become pure black as soon as they are created.
 #import <UIKit/UIKit.h>

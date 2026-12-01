@@ -1,9 +1,0 @@
-Package: com.instaoled.dump
-Name: InstaOledDump
-Version: 1.1.1
-Architecture: iphoneos-arm
-Description: Diagnostic tool for InstaOled (dumps Instagram's color/theme classes and screens)
-Maintainer: InstaOled
-Author: InstaOled
-Section: Tweaks
-Depends: mobilesubstrate

@@ -24,7 +24,6 @@ so OLED pixels switch off: deeper contrast, less glare at night and a little bat
 - [Installation](#installation)
 - [How it works](#how-it-works)
 - [Safe mode](#safe-mode)
-- [Diagnostic tool](#diagnostic-tool)
 - [Known limitations](#known-limitations)
 - [Building](#building)
 - [Project layout](#project-layout)
@@ -113,36 +112,22 @@ on its own:
 
 The counter resets after a clean launch and whenever a new version is installed.
 
-## Diagnostic tool
-
-`tools/dump/` contains **InstaOledDump**, a separate dylib to inject *temporarily* next to
-InstaOled (release `dump-vX.Y.Z`). It is what made the color hooks possible without a decrypted
-binary.
-
-- **On launch**: lists Instagram's classes related to colors, theme, tab bar, glass, internal
-  switches and the Meta Accounts Center (methods and properties), plus every class name, then
-  opens the share sheet with `classes-….txt`.
-- **Three-finger long press**: dumps the current screen (view tree with frames, view and layer
-  background colors) to `screen-….txt`, to pinpoint any area that is still gray.
-
-Files are also saved in `Documents/InstaOledDump/`. Remove the tool once you have the files.
-
 ## Known limitations
 
 - **Meta Accounts Center** (*Accounts Center* screens) keeps its blue-gray background.
 - **Elevated surfaces in DMs** (photo picker header, sticker categories, sticker/GIF bar) stay dark gray:
-  they share their brightness range with input fields and buttons, so they need exact values from a screen dump.
+  they share their brightness range with input fields and buttons, which must stay visible.
 - **System glass** buttons (back, close) are drawn by iOS and keep their look.
 - **Liquid Glass** is out of scope here: use [InstaNoLG](https://github.com/userinda12/InstaNoLG) alongside InstaOled.
 
-Found another gray area? Open an issue with a screenshot and, ideally, a `screen-….txt` dump.
+Found another gray area? Open an issue with a screenshot.
 
 ## Building
 
 ### GitHub Actions (default)
 
 Every push builds on Linux with a **pinned** Theos, iOS 16.5 SDK and iOS toolchain, and uploads
-the dylib, both `.deb` files and the diagnostic tool as workflow artifacts.
+the dylib and both `.deb` files as workflow artifacts.
 
 ### Locally
 
@@ -153,7 +138,6 @@ and on Linux an iOS toolchain.
 export THEOS=~/theos
 ./build.sh                                              # InstaOled.dylib + rootless .deb
 make clean package FINALPACKAGE=1                       # rootful .deb
-(cd tools/dump && make clean all FINALPACKAGE=1)        # diagnostic tool
 ```
 
 ## Project layout
@@ -170,7 +154,6 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 │       ├── OLEDManager.{h,m}   # view / layer recoloring logic and class filter
 │       ├── IOColor.h           # allocation-free color math and thresholds
 │       └── SafeMode.{h,m}      # crash-loop protection
-├── tools/dump/                 # InstaOledDump diagnostic tool
 ├── InstaOled.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
 ├── Makefile
@@ -179,9 +162,9 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 
 ## Releasing
 
-1. Bump `Version:` in `control` (and in `tools/dump/control` for the diagnostic tool).
+1. Bump `Version:` in `control`.
 2. Merge into `main`, or push a `vX.Y.Z` tag, or run the workflow manually.
-3. The workflow publishes `vX.Y.Z` (and `dump-vX.Y.Z`) with their files attached.
+3. The workflow publishes the `vX.Y.Z` release with the dylib and both `.deb` files.
    An existing tag only gets its files refreshed.
 
 ## Troubleshooting
@@ -189,7 +172,7 @@ make clean package FINALPACKAGE=1                       # rootful .deb
 | Problem | What to do |
 |---|---|
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
-| Some screen is still gray | Inject InstaOledDump, long-press with three fingers on that screen and share `screen-….txt` in an issue. |
+| Some screen is still gray | Open an issue with a screenshot of that screen. |
 | Nothing changes at all | Check that the dylib was injected into the IPA you installed, and that it matches the device architecture (arm64). |
 
 ## Disclaimer
