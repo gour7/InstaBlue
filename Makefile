@@ -12,6 +12,7 @@ InstaOled_FILES = \
 	Sources/Hooks/Palette.x \
 	Sources/Hooks/Messages.x \
 	Sources/Hooks/Menu.x \
+	Sources/Hooks/NoLiquidGlass.x \
 	Sources/Core/OLEDManager.m \
 	Sources/Core/SafeMode.m \
 	Sources/Core/Mods.m \

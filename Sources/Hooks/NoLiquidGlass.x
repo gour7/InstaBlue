@@ -1,4 +1,4 @@
-// InstaNoLG — turns off Liquid Glass in Instagram. Works on its own or next to other tweaks.
+// Liquid Glass off — part of InstaOled. Turns off Liquid Glass in Instagram.
 //
 // Three layers, from the broadest to the most specific:
 //  1. System: opts the app into the pre-Liquid Glass design (UIDesignRequiresCompatibility),
@@ -10,7 +10,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import <mach-o/dyld.h>
-#import "Core/SafeMode.h"
+#import "../Core/SafeMode.h"
+#import "../Core/Mods.h"
 
 static NSString *const kCompatKey = @"UIDesignRequiresCompatibility";
 
@@ -97,7 +98,7 @@ static NSUInteger IOPatchClass(Class cls) {
 }
 
 // Only Instagram's own images, and only classes whose name hints at switches or glass.
-static void IOPatchInstagramSwitches(void) {
+static NSUInteger IOPatchInstagramSwitches(void) {
     static const char *hints[] = {"Glass", "Config", "Experiment", "Gating", "Launcher", "Helper", NULL};
     const char *appPath = NSBundle.mainBundle.bundlePath.fileSystemRepresentation;
     size_t appLen = strlen(appPath);
@@ -121,7 +122,8 @@ static void IOPatchInstagramSwitches(void) {
         free(names);
     }
     free(images);
-    NSLog(@"[InstaNoLG] %lu Liquid Glass switches turned off", (unsigned long)patched);
+    NSLog(@"[InstaOled] %lu Liquid Glass switches turned off", (unsigned long)patched);
+    return patched;
 }
 
 %ctor {
@@ -135,7 +137,14 @@ static void IOPatchInstagramSwitches(void) {
 
         IOPatchInfoDictionary();
         %init(Compat);
-        if (sGlassEffect || sGlassContainerEffect) %init(Effects);
-        if (safe == IOSafeLevelNormal) IOPatchInstagramSwitches();   // the riskier part
+        IOModMark(IOModClassicDesign);
+        if (sGlassEffect || sGlassContainerEffect) {
+            %init(Effects);
+            IOModMark(IOModGlassEffects);
+        }
+        if (safe == IOSafeLevelNormal) {   // the riskier part
+            IOModSetCount(IOModGlassSwitches, IOPatchInstagramSwitches());
+            IOModMark(IOModGlassSwitches);
+        }
     }
 }

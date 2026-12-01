@@ -2,6 +2,7 @@
 
 // Registry of the hook groups that were actually installed, for the in-app menu.
 typedef NS_ENUM(NSInteger, IOMod) {
+    // Black theme
     IOModForcedDark = 0,   // forced dark mode on every window
     IOModViewRemap,        // dark-gray view backgrounds -> black
     IOModColorCreation,    // dark grays become black when a UIColor is created
@@ -12,10 +13,17 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModKeyboard,         // dark keyboard
     IOModSearchOutline,    // thin outline around search bars
     IOModCardOutline,      // thin outline around black cards
+    // Liquid Glass off
+    IOModClassicDesign,    // UIDesignRequiresCompatibility
+    IOModGlassEffects,     // UIGlassEffect -> blur
+    IOModGlassSwitches,    // Instagram's own Liquid Glass switches
     IOModCount
 };
 
+static const IOMod IOModFirstGlass = IOModClassicDesign;
+
 void IOModMark(IOMod mod);
 BOOL IOModIsActive(IOMod mod);
+void IOModSetCount(IOMod mod, NSUInteger count);   // optional number shown in the detail line
 NSString *IOModTitle(IOMod mod);
 NSString *IOModDetail(IOMod mod);

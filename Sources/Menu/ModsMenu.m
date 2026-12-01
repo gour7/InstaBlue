@@ -8,33 +8,19 @@
 #endif
 
 static NSString *const kRepoURL  = @"https://github.com/userinda12/InstaOled";
-static NSString *const kNoLGURL  = @"https://github.com/userinda12/InstaOled#instanolg";
-
 // Instagram version the color values were measured on.
 static NSString *const kTestedInstagram = @"457.";
 
-static BOOL IOImageLoaded(const char *needle) {
-    uint32_t n = _dyld_image_count();
-    for (uint32_t i = 0; i < n; i++) {
-        const char *name = _dyld_get_image_name(i);
-        if (name && strstr(name, needle)) return YES;
-    }
-    return NO;
-}
-
-typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectionCompanions, IOSectionCredits, IOSectionCount };
+typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount };
 
 @interface IOModsMenuController : UITableViewController
 @end
 
-@implementation IOModsMenuController {
-    BOOL _noLGLoaded;
-}
+@implementation IOModsMenuController
 
 - (instancetype)init {
     if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
         self.title = @"InstaOled";
-        _noLGLoaded = IOImageLoaded("InstaNoLG");
     }
     return self;
 }
@@ -54,8 +40,8 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectio
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)section {
     switch (section) {
         case IOSectionStatus:     return 3;
-        case IOSectionMods:       return IOModCount;
-        case IOSectionCompanions: return 1;
+        case IOSectionTheme:      return IOModFirstGlass;
+        case IOSectionGlass:      return IOModCount - IOModFirstGlass;
         case IOSectionCredits:    return 3;
         default:                  return 0;
     }
@@ -64,8 +50,8 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectio
 - (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)section {
     switch (section) {
         case IOSectionStatus:     return @"Status";
-        case IOSectionMods:       return @"Active mods";
-        case IOSectionCompanions: return @"Companion tweaks";
+        case IOSectionTheme:      return @"Black theme";
+        case IOSectionGlass:      return @"Liquid Glass off";
         case IOSectionCredits:    return @"Credits";
         default:                  return nil;
     }
@@ -80,7 +66,7 @@ typedef NS_ENUM(NSInteger, IOSection) { IOSectionStatus, IOSectionMods, IOSectio
             return @"This Instagram version has not been tested with InstaOled: some screens may stay gray.";
         return nil;
     }
-    if (section == IOSectionMods)
+    if (section == IOSectionGlass)
         return @"Tap Home four times to open this menu.";
     return nil;
 }
@@ -122,8 +108,9 @@ static NSString *IOSafeModeText(void) {
             }
             break;
         }
-        case IOSectionMods: {
-            IOMod mod = (IOMod)ip.row;
+        case IOSectionTheme:
+        case IOSectionGlass: {
+            IOMod mod = (IOMod)(ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
             BOOL on = IOModIsActive(mod);
             cell.textLabel.text = IOModTitle(mod);
             cell.detailTextLabel.text = IOModDetail(mod);
@@ -131,18 +118,10 @@ static NSString *IOSafeModeText(void) {
             [self setStatusIcon:on cell:cell];
             break;
         }
-        case IOSectionCompanions: {
-            cell.textLabel.text = @"InstaNoLG";
-            cell.detailTextLabel.text = _noLGLoaded ? @"Loaded — Liquid Glass is off"
-                                                    : @"Not installed — turns off Liquid Glass";
-            [self setStatusIcon:_noLGLoaded cell:cell];
-            cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-            break;
-        }
         case IOSectionCredits: {
             if (ip.row == 0) {
                 cell.textLabel.text = @"InstaOled";
-                cell.detailTextLabel.text = @"Pure black (OLED) theme for Instagram";
+                cell.detailTextLabel.text = @"Pure black theme and Liquid Glass off for Instagram";
             } else if (ip.row == 1) {
                 cell.textLabel.text = @"Made by userinda12";
                 cell.detailTextLabel.text = @"Built with Theos and Logos";
@@ -170,7 +149,6 @@ static NSString *IOSafeModeText(void) {
     [tv deselectRowAtIndexPath:ip animated:YES];
     NSString *url = nil;
     if (ip.section == IOSectionCredits && ip.row == 2) url = kRepoURL;
-    if (ip.section == IOSectionCompanions) url = kNoLGURL;
     if (url) [UIApplication.sharedApplication openURL:[NSURL URLWithString:url] options:@{} completionHandler:nil];
 }
 @end

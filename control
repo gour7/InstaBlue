@@ -1,8 +1,8 @@
 Package: com.instaoled.tweak
 Name: InstaOled
-Version: 1.4.0
+Version: 2.0.0
 Architecture: iphoneos-arm
-Description: Pure black (OLED) theme for Instagram
+Description: Pure black (OLED) theme and Liquid Glass off for Instagram
 Maintainer: InstaOled
 Author: InstaOled
 Section: Tweaks
