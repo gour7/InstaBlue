@@ -3,6 +3,7 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "../OLEDManager.h"
+#import "../SafeMode.h"
 
 // Fond sombre principal d'Instagram (#0C1014) et voisins : opaque, neutre, très sombre.
 static const CGFloat kPaletteMaxBrightness = 0.10;
@@ -16,7 +17,12 @@ static BOOL IOARGBIsBackground(uint32_t argb) {
     return a > 0.98 && mx <= kPaletteMaxBrightness && (mx - mn) <= kMaxChroma;
 }
 
-static BOOL IOColorIsDarkBackground(UIColor *c, CGFloat maxBrightness) {
+// Garde anti-réentrance : une couleur résolue depuis nos hooks peut rappeler les fonctions de thème.
+static __thread BOOL sIOPaletteBusy = NO;
+
+static BOOL IOColorIsDarkBackground(id obj, CGFloat maxBrightness) {
+    if (![obj isKindOfClass:[UIColor class]]) return NO;   // certaines API renvoient leur propre type
+    UIColor *c = obj;
     CGFloat r = 0, g = 0, b = 0, a = 0;
     if (![c getRed:&r green:&g blue:&b alpha:&a]) {
         CGFloat w = 0;
@@ -27,17 +33,30 @@ static BOOL IOColorIsDarkBackground(UIColor *c, CGFloat maxBrightness) {
     return a > 0.98 && mx <= maxBrightness && (mx - mn) <= kMaxChroma && mx > 0.003;
 }
 
-// Couleur de fond renvoyée par un thème : noir en mode sombre, inchangée sinon.
-static UIColor *IOOledify(UIColor *c) {
-    if (!c) return c;
-    static UITraitCollection *dark;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{ dark = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]; });
-    if (!IOColorIsDarkBackground([c resolvedColorWithTraitCollection:dark], kWrapMaxBrightness)) return c;
+// Couleur de fond renvoyée par un thème : noir en mode sombre si c'est un fond gris foncé.
+// Rien n'est résolu au moment de l'appel : la décision est prise au rendu, sous garde.
+static id IOOledify(id obj) {
+    if (![obj isKindOfClass:[UIColor class]]) return obj;
+    UIColor *c = obj;
     return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *tc) {
-        return tc.userInterfaceStyle == UIUserInterfaceStyleDark ? UIColor.blackColor
-                                                                  : [c resolvedColorWithTraitCollection:tc];
+        UIColor *resolved = [c resolvedColorWithTraitCollection:tc];
+        if (sIOPaletteBusy || tc.userInterfaceStyle != UIUserInterfaceStyleDark) return resolved;
+        sIOPaletteBusy = YES;
+        BOOL dark = NO;
+        @try { dark = IOColorIsDarkBackground(resolved, kWrapMaxBrightness); } @catch (__unused id e) {}
+        sIOPaletteBusy = NO;
+        return dark ? UIColor.blackColor : resolved;
     }];
+}
+
+// Appelle `block` sous garde ; renvoie `fallback` si on est déjà dans un hook ou en cas d'exception.
+static id IOGuarded(id fallback, id (^block)(void)) {
+    if (sIOPaletteBusy) return fallback;
+    sIOPaletteBusy = YES;
+    id result = fallback;
+    @try { result = block(); } @catch (__unused id e) { result = fallback; }
+    sIOPaletteBusy = NO;
+    return result;
 }
 
 #pragma mark - DSPColor (palette du design system)
@@ -73,9 +92,10 @@ static UIColor *IOOledify(UIColor *c) {
 - (id)initWithLight:(uint32_t)l dark:(uint32_t)d lightElevated:(uint32_t)le darkElevated:(uint32_t)de colorSpace:(NSInteger)cs {
     return %orig(l, IO_DARK(d), le, IO_DARK_ELEV(d, de), cs);
 }
-- (UIColor *)colorWithIsDarkMode:(BOOL)isDark {
-    UIColor *c = %orig;
-    return (isDark && IOColorIsDarkBackground(c, kPaletteMaxBrightness)) ? UIColor.blackColor : c;
+- (id)colorWithIsDarkMode:(BOOL)isDark {
+    id c = %orig;
+    if (!isDark) return c;
+    return IOGuarded(c, ^id { return IOColorIsDarkBackground(c, kPaletteMaxBrightness) ? UIColor.blackColor : c; });
 }
 %end
 %end
@@ -84,34 +104,35 @@ static UIColor *IOOledify(UIColor *c) {
 
 %group IGColorProviderHooks
 %hook IGColorProvider
-- (UIColor *)primaryBackground { return IOOledify(%orig); }
+- (id)primaryBackground { return IOOledify(%orig); }
 %end
 %end
 
 %group ForceDarkHooks
 %hook IGColorForceDarkModeAlias
-+ (UIColor *)primaryBackgroundWithForceDarkMode:(BOOL)force {
-    UIColor *c = %orig;
-    return (force && IOColorIsDarkBackground(c, kWrapMaxBrightness)) ? UIColor.blackColor : IOOledify(c);
++ (id)primaryBackgroundWithForceDarkMode:(BOOL)force {
+    id c = %orig;
+    if (force) return IOGuarded(c, ^id { return IOColorIsDarkBackground(c, kWrapMaxBrightness) ? UIColor.blackColor : c; });
+    return IOOledify(c);
 }
 %end
 %end
 
 %group HMDSHooks
 %hook HMDSColor
-+ (UIColor *)primaryBackground { return IOOledify(%orig); }
++ (id)primaryBackground { return IOOledify(%orig); }
 %end
 %end
 
 %group CDSHooks
 %hook CDSTheme
-- (UIColor *)containerBackgroundColor { return IOOledify(%orig); }
+- (id)containerBackgroundColor { return IOOledify(%orig); }
 %end
 %end
 
 %group SheetHooks
 %hook FOACommonSheetThemeConfig
-- (UIColor *)backgroundColor { return IOOledify(%orig); }
+- (id)backgroundColor { return IOOledify(%orig); }
 %end
 %end
 
@@ -130,6 +151,7 @@ static UIColor *IOOledify(UIColor *c) {
 %ctor {
     @autoreleasepool {
         if (![NSBundle.mainBundle.bundleIdentifier hasPrefix:@"com.burbn.instagram"]) return;
+        if (IOSafeModeLevel() != IOSafeLevelNormal) return;
         if (objc_getClass("DSPColor"))                  %init(DSP);
         if (objc_getClass("IGColorProvider"))           %init(IGColorProviderHooks);
         Class forceDark = objc_getClass("IGColorSwift.IGColorForceDarkMode");
