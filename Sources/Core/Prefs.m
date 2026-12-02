@@ -61,6 +61,7 @@ void IOPrefSet(IOPref pref, BOOL value) {
 
 BOOL IOPrefNeedsRestart(IOPref pref) {
     return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix || pref == IOPrefAccentBlue;
+    // Hide ads / suggestions: lists update live, story and Reels insertion after a restart.
 }
 
 void IOPrefResetToDefaults(void) {
@@ -98,7 +99,7 @@ NSString *IOPrefDetail(IOPref pref) {
         case IOPrefNoGlass:        return @"Glass effects become a regular blur";
         case IOPrefGlassSwitches:  return @"Also turns off Instagram's own Liquid Glass options";
         case IOPrefAccentBlue:     return @"Indigo buttons and links become Instagram's classic blue #0095F6";
-        case IOPrefHideAds:        return @"Sponsored posts and ad units are removed from feeds and lists";
+        case IOPrefHideAds:        return @"Ads in the feed, stories, between Reels and in search";
         case IOPrefHideSuggestions:return @"Suggested accounts and suggestion units are removed";
         case IOPrefHideThreads:    return @"Threads posts and Threads promotions are removed";
         case IOPrefHideFacebook:   return @"Facebook and cross-posted units are removed";

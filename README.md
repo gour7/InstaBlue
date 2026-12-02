@@ -50,7 +50,7 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 
 **Feed & tools**
 
-- **Hide ads**, **hide suggestions** (suggested accounts and suggestion units), **hide Threads**
+- **Hide ads** (feed, stories, between Reels, search), **hide suggestions** (suggested accounts and suggestion units), **hide Threads**
   and **hide Facebook posts** (cross-posting and Facebook promotions), each with its own switch.
 - **Classic blue accent**: Instagram's indigo buttons and links (`#4A5DF6`) become the classic
   Instagram blue `#0095F6`.
@@ -177,8 +177,22 @@ Objects are recognised by their class name, with rules checked against Instagram
 Changes apply the next time a list refreshes; the menu shows how many objects each switch removed.
 
 Coverage: home feed, profiles, search, Reels and the other screens built with IGListKit. Suggested
-*posts* that use the same model as regular posts cannot be told apart and stay; story ads are shown
-by the story viewer, which does not go through these lists, and are not covered.
+*posts* that use the same model as regular posts cannot be told apart and stay.
+
+### Ad insertion off (stories, between Reels)
+
+Source: `Sources/Hooks/AdInsertion.m`.
+
+Ads that are not part of a list — in stories, and the "instream" ads between Reels swipes — are
+added by dedicated insertion components whose names say so (`IGStoryAdInsertionDataSource`,
+`IGSundialFeedInstreamAds…`, `IGMainFeedAdInsertion…`, `IGSearchTopSerpAdInsertion…`: 32 classes in
+Instagram 457). In those classes only, BOOL methods that ask whether to insert or show an ad
+(`should…`, `can…`, `is…`, `has…` with `Ad`, `Insert`, `Eligible`, `Enabled`, `Show`…) answer `NO`.
+No other class is touched, and no method that returns anything but a BOOL. Suggested-user cards
+between stories (`IGStorySUMidcardInjectionHelper`) follow *Hide suggestions*.
+
+This part is installed at launch: changing *Hide ads* or *Hide suggestions* applies to stories and
+Reels after restarting Instagram. The menu shows how many insertion checks were turned off.
 
 ### Classic blue accent and copy text
 
@@ -237,7 +251,7 @@ Two ways to open the InstaBlue sheet (with a light haptic tap):
 | Black theme · active hooks | Every theme hook group, with a check mark when it is actually installed on this device |
 | Recovery | *Turn everything off* (every feature off, restart Instagram) and *Reset to defaults* |
 | Liquid Glass off · active hooks | Glass effects, and how many Instagram glass options were turned off |
-| Feed & tools · active hooks | Feed filter (objects removed per switch), copy text |
+| Feed & tools · active hooks | Feed filter (objects removed per switch), ad insertion (checks turned off), copy text |
 | Sideloading · active hooks | Keychain fix status: detected team and number of redirected keychain requests |
 | Credits | Author, tools, link to this repository |
 
@@ -251,7 +265,7 @@ on its own:
 
 | Failed launches in a row | Effect |
 |---|---|
-| 2 | Color-creation, palette, layer, Instagram glass-option and feed-filter hooks are disabled |
+| 2 | Color-creation, palette, layer, Instagram glass-option, feed-filter and ad-insertion hooks are disabled |
 | 4 | The tweak is fully disabled, Instagram runs untouched |
 
 The counter resets after a clean launch and whenever a new version is installed. The menu shows
@@ -302,6 +316,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   ├── KeychainFix.m       # stay logged in with a re-signed IPA
 │   │   ├── FeedFilter.x        # hide ads, suggestions, Threads, Facebook units
+│   │   ├── AdInsertion.m       # ads in stories and between Reels
 │   │   ├── CopyText.x          # two-finger long press copies text
 │   │   └── Menu.x              # three taps on Home open the menu
 │   ├── Menu/
