@@ -93,7 +93,7 @@ static NSString *IOSafeModeText(void) {
             return @"If Instagram misbehaves, turn everything off and restart it, then re-enable features one by one.";
         case IOSectionCredits:
             return @"InstaBlue is an independent project, not affiliated with Instagram, Meta or Apple.\n"
-                    "Open this menu: tap Home four times, or long-press anywhere with three fingers.";
+                    "Open this menu: tap Home three times, or long-press anywhere with three fingers.";
         default:
             return nil;
     }
