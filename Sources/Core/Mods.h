@@ -13,15 +13,20 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModKeyboard,         // dark keyboard
     IOModSearchOutline,    // thin outline around search bars
     IOModCardOutline,      // thin outline around black cards
+    IOModAccent,           // indigo accent -> classic blue
     // Liquid Glass off
     IOModGlassEffects,     // UIGlassEffect -> blur
     IOModGlassSwitches,    // Instagram's own Liquid Glass switches
+    // Feed and tools
+    IOModFeedFilter,       // ads, suggestions, Threads, Facebook removed from lists
+    IOModCopyText,         // two-finger long press copies text
     // Sideloading
     IOModKeychainFix,      // keychain access groups of re-signed IPAs
     IOModCount
 };
 
 static const IOMod IOModFirstGlass = IOModGlassEffects;
+static const IOMod IOModFirstFeed = IOModFeedFilter;
 static const IOMod IOModFirstSideload = IOModKeychainFix;
 
 void IOModMark(IOMod mod);

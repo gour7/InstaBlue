@@ -47,6 +47,14 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 - **Glass effects** become a regular blur.
 - **Instagram's own Liquid Glass options** are turned off (can be switched off separately).
 
+**Feed & tools**
+
+- **Hide ads**, **hide suggestions** (suggested accounts and suggestion units), **hide Threads**
+  and **hide Facebook posts** (cross-posting and Facebook promotions), each with its own switch.
+- **Classic blue accent**: Instagram's indigo buttons and links (`#4A5DF6`) become the classic
+  Instagram blue `#0095F6`.
+- **Copy any text**: long-press a caption, bio or comment with **two fingers** to copy it.
+
 **Sideloading**
 
 - **Stay logged in**: a keychain fix for re-signed IPAs, so Instagram no longer asks you to log in
@@ -147,6 +155,37 @@ experiment classes and never touches build, account or network logic. (Version 3
 the `Info.plist` in memory and scanned every configuration class; on a TestFlight build this
 made Instagram show its "update the beta" screen, so both were removed in 3.1.0.)
 
+### Feed filter
+
+Source: `Sources/Hooks/FeedFilter.x`.
+
+Instagram's lists are built with IGListKit (open source). Each list asks its data source for its
+objects through `-objectsForListAdapter:`. When a data source is attached to an `IGListAdapter`,
+InstaBlue wraps that method once per class and drops unwanted objects from the returned array,
+before IGListKit diffs or displays anything, so the list stays consistent (no blank gaps).
+
+Objects are recognised by their class name, with rules checked against Instagram 457's class list:
+
+| Switch | Matches | Classes |
+|---|---|---|
+| Hide ads | `IGAd…Item` / `IGAd…Wrapper` models, anything `…Sponsored…`, models whose `isSponsored` / `isAd` getter returns YES | 83 |
+| Hide suggestions | `…Netego…` units (Instagram's name for injected suggestion units), `…SuggestedUser…`, `…SuggestedAccount…` | 276 |
+| Hide Threads | Threads / Barcelona feed units, cards and upsells | 85 |
+| Hide Facebook posts | Facebook cross-posting and Facebook promotion units (never account, audience or privacy models) | 74 |
+
+Changes apply the next time a list refreshes; the menu shows how many objects each switch removed.
+Suggested *posts* that use the same model as regular posts cannot be told apart and stay.
+
+### Classic blue accent and copy text
+
+- `Sources/Hooks/ColorCreation.x`: colors with a hue of 222°–245° that are saturated and bright
+  enough to be an accent are created in the classic blue hue (203.7°), keeping their brightness,
+  so links stay lighter than buttons. Facebook blue, Meta links, purples and the verified badge are
+  outside that range.
+- `Sources/Hooks/CopyText.x`: a two-finger long press reads the text under the fingers (UIKit labels
+  and text views, or Instagram's text views through their accessibility label), copies it and shows
+  a short *Copied* confirmation.
+
 ### Stay logged in (keychain fix)
 
 Source: `Sources/Hooks/KeychainFix.m`, `Sources/Core/IORebind.m`.
@@ -190,10 +229,11 @@ Two ways to open the InstaBlue sheet (with a light haptic tap):
 | Section | Content |
 |---|---|
 | Status | InstaBlue version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
-| Features | A switch for each feature: black theme, Liquid Glass off, Instagram glass options, stay logged in, keep screen awake, faster animations, no haptics, hide Meta AI |
+| Features | A switch for each feature: black theme, Liquid Glass off, Instagram glass options, classic blue accent, hide ads, hide suggestions, hide Threads, hide Facebook posts, copy any text, stay logged in, keep screen awake, faster animations, no haptics, hide Meta AI |
 | Black theme · active hooks | Every theme hook group, with a check mark when it is actually installed on this device |
 | Recovery | *Turn everything off* (every feature off, restart Instagram) and *Reset to defaults* |
 | Liquid Glass off · active hooks | Glass effects, and how many Instagram glass options were turned off |
+| Feed & tools · active hooks | Feed filter (objects removed per switch), copy text |
 | Sideloading · active hooks | Keychain fix status: detected team and number of redirected keychain requests |
 | Credits | Author, tools, link to this repository |
 
@@ -207,7 +247,7 @@ on its own:
 
 | Failed launches in a row | Effect |
 |---|---|
-| 2 | Color-creation, palette, layer and Instagram glass-option hooks are disabled |
+| 2 | Color-creation, palette, layer, Instagram glass-option and feed-filter hooks are disabled |
 | 4 | The tweak is fully disabled, Instagram runs untouched |
 
 The counter resets after a clean launch and whenever a new version is installed. The menu shows
@@ -257,6 +297,8 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── NoLiquidGlass.x     # glass effects, Instagram Liquid Glass options
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   ├── KeychainFix.m       # stay logged in with a re-signed IPA
+│   │   ├── FeedFilter.x        # hide ads, suggestions, Threads, Facebook units
+│   │   ├── CopyText.x          # two-finger long press copies text
 │   │   └── Menu.x              # three taps on Home open the menu
 │   ├── Menu/
 │   │   └── ModsMenu.{h,m}      # the InstaBlue sheet (status, feature switches, hooks, credits)
@@ -291,6 +333,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
 | Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |
 | The menu does not open | Tap Home three times quickly; check the Instagram version shown once it opens. |
+| The feed looks wrong after hiding units | Turn the matching *Hide…* switch off in the menu and send a screenshot in an issue. |
 | A feature switch has no effect | The black theme and Liquid Glass switches need an Instagram restart; Hide Meta AI applies to screens opened afterwards. |
 | Nothing changes at all | Check that the dylib was injected into the IPA you installed, and that it matches the device architecture (arm64). |
 
