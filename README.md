@@ -62,7 +62,7 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 **Everything else**
 
 - **One dylib** with sensible defaults: black theme and Liquid Glass off are on, extras are off.
-- **In-app menu**: tap **Home four times** (or long-press anywhere with **three fingers**) to switch features, check Instagram compatibility, see the active hooks and the credits.
+- **In-app menu**: tap **Home three times** (or long-press anywhere with **three fingers**) to switch features, check Instagram compatibility, see the active hooks and the credits.
 - **Recovery**: *Turn everything off* and *Reset to defaults* in the menu, reachable from any screen.
 - **Standalone**: no Substrate or ElleKit required, ideal for sideloading.
 - **Crash-safe**: an automatic [safe mode](#safe-mode) backs off if Instagram fails to launch.
@@ -183,7 +183,7 @@ Liquid Glass switches apply after restarting Instagram.
 
 Two ways to open the InstaBlue sheet (with a light haptic tap):
 
-- tap the **Home** tab four times in a row (less than half a second between taps);
+- tap the **Home** tab three times in a row (less than half a second between taps);
 - **long-press anywhere with three fingers** for one second. This works on every screen, even a
   full-screen message without the tab bar, so features can always be turned off.
 
@@ -257,7 +257,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── NoLiquidGlass.x     # glass effects, Instagram Liquid Glass options
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   ├── KeychainFix.m       # stay logged in with a re-signed IPA
-│   │   └── Menu.x              # four taps on Home open the menu
+│   │   └── Menu.x              # three taps on Home open the menu
 │   ├── Menu/
 │   │   └── ModsMenu.{h,m}      # the InstaBlue sheet (status, feature switches, hooks, credits)
 │   └── Core/
@@ -290,7 +290,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 | Instagram asks to log in at every launch | Make sure *Stay logged in* is on (menu), restart Instagram and log in once more. |
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
 | Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |
-| The menu does not open | Tap Home four times quickly; check the Instagram version shown once it opens. |
+| The menu does not open | Tap Home three times quickly; check the Instagram version shown once it opens. |
 | A feature switch has no effect | The black theme and Liquid Glass switches need an Instagram restart; Hide Meta AI applies to screens opened afterwards. |
 | Nothing changes at all | Check that the dylib was injected into the IPA you installed, and that it matches the device architecture (arm64). |
 

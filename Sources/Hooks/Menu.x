@@ -1,5 +1,5 @@
 // Two ways to open the InstaBlue menu:
-//  - four quick taps on the Home tab;
+//  - three quick taps on the Home tab;
 //  - a three-finger long press anywhere, which also works on screens without the tab bar
 //    (for example a blocking full-screen message), so features can always be turned off.
 //
@@ -12,7 +12,7 @@
 #import "../Core/SafeMode.h"
 #import "../Menu/ModsMenu.h"
 
-static const NSInteger      kTapsNeeded = 4;
+static const NSInteger      kTapsNeeded = 3;
 static const NSTimeInterval kMaxGap     = 0.45;   // seconds between two taps
 static const NSInteger      kTabCount   = 5;      // Home, Reels, Messages, Search, Profile
 
