@@ -16,6 +16,7 @@ InstaBlue_FILES = \
 	Sources/Hooks/Extras.x \
 	Sources/Hooks/KeychainFix.m \
 	Sources/Hooks/FeedFilter.x \
+	Sources/Hooks/AdInsertion.m \
 	Sources/Hooks/CopyText.x \
 	Sources/Core/OLEDManager.m \
 	Sources/Core/SafeMode.m \

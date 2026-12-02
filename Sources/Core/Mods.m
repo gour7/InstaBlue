@@ -2,6 +2,7 @@
 
 unsigned IOKeychainFixRewrites(void);
 unsigned IOFeedFilterRemoved(NSUInteger index);
+unsigned IOAdInsertionPatched(void);
 NSString *IOKeychainFixTeam(void);
 
 static BOOL sActive[IOModCount];
@@ -36,6 +37,7 @@ NSString *IOModTitle(IOMod mod) {
         case IOModKeychainFix:   return @"Keychain fix";
         case IOModAccent:        return @"Classic blue accent";
         case IOModFeedFilter:    return @"Feed filter";
+        case IOModAdInsertion:   return @"Ad insertion off";
         case IOModCopyText:      return @"Copy any text";
         default:                 return @"";
     }
@@ -58,6 +60,9 @@ NSString *IOModDetail(IOMod mod) {
             return [NSString stringWithFormat:@"%lu Liquid Glass options turned off", (unsigned long)sCount[mod]];
         case IOModAccent:        return @"#4A5DF6 indigo becomes #0095F6 blue";
         case IOModCopyText:      return @"Two-finger long press on a text";
+        case IOModAdInsertion:
+            return [NSString stringWithFormat:@"Stories, Reels swipes, feed, search · %u checks turned off",
+                    IOAdInsertionPatched()];
         case IOModFeedFilter:
             return [NSString stringWithFormat:@"Removed: %u ads · %u suggestions · %u Threads · %u Facebook",
                     IOFeedFilterRemoved(0), IOFeedFilterRemoved(1), IOFeedFilterRemoved(2), IOFeedFilterRemoved(3)];

@@ -19,6 +19,7 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModGlassSwitches,    // Instagram's own Liquid Glass switches
     // Feed and tools
     IOModFeedFilter,       // ads, suggestions, Threads, Facebook removed from lists
+    IOModAdInsertion,      // stories / Reels / feed / search ad insertion checks answer NO
     IOModCopyText,         // two-finger long press copies text
     // Sideloading
     IOModKeychainFix,      // keychain access groups of re-signed IPAs
