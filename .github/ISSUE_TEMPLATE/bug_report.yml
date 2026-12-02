@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work, a screen is still gray or glassy, or Instagram misbehaves.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! **Remove personal information from screenshots** and never attach a decrypted IPA.
+  - type: input
+    id: instablue
+    attributes:
+      label: InstaBlue version
+      description: Shown in the menu (tap Home three times, or long-press with three fingers).
+      placeholder: "3.4.0"
+    validations:
+      required: true
+  - type: input
+    id: instagram
+    attributes:
+      label: Instagram version
+      placeholder: "457.0.0"
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iOS version
+      placeholder: "27.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation
+      options:
+        - Sideloaded IPA (Feather)
+        - Sideloaded IPA (Sideloadly)
+        - Sideloaded IPA (Esign)
+        - Sideloaded IPA (other signer)
+        - Rootless jailbreak
+        - Rootful jailbreak
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead. Add screenshots.
+    validations:
+      required: true
+  - type: dropdown
+    id: everything-off
+    attributes:
+      label: Does the problem go away with "Turn everything off" in the menu (then restarting Instagram)?
+      options:
+        - "Yes"
+        - "No"
+        - I could not try
+  - type: textarea
+    id: menu
+    attributes:
+      label: Menu screenshot (optional)
+      description: A screenshot of the InstaBlue menu helps (status, active hooks).

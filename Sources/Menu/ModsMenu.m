@@ -8,7 +8,7 @@
 #define IO_VERSION "dev"
 #endif
 
-static NSString *const kRepoURL = @"https://github.com/userinda12/InstaBlue";
+static NSString *const kRepoURL = @"https://github.com/gour7/InstaBlue";
 // Instagram version the color values were measured on.
 static NSString *const kTestedInstagram = @"457.";
 
@@ -184,7 +184,7 @@ static NSString *IOSafeModeText(void) {
             } else {
                 cell.textLabel.text = @"Source code on GitHub";
                 cell.textLabel.textColor = UIColor.systemBlueColor;
-                cell.detailTextLabel.text = @"github.com/userinda12/InstaBlue";
+                cell.detailTextLabel.text = @"github.com/gour7/InstaBlue";
                 cell.selectionStyle = UITableViewCellSelectionStyleDefault;
                 cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             }

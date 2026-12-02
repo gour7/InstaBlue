@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the feature and where it appears in Instagram. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+  - type: input
+    id: instagram
+    attributes:
+      label: Instagram version
+      placeholder: "457.0.0"
