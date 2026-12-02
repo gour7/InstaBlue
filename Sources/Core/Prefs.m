@@ -14,6 +14,7 @@ static NSString *IOPrefKey(IOPref pref) {
         case IOPrefHideFacebook:   return @"hideFacebook";
         case IOPrefCopyText:       return @"copyText";
         case IOPrefKeychainFix:    return @"keychainFix";
+        case IOPrefSideloadFix:    return @"sideloadFix";
         case IOPrefKeepAwake:      return @"keepAwake";
         case IOPrefFastAnimations: return @"fastAnimations";
         case IOPrefNoHaptics:      return @"noHaptics";
@@ -29,7 +30,7 @@ static NSUserDefaults *IODefaults(void) {
         d = [[NSUserDefaults alloc] initWithSuiteName:@"com.instablue.prefs"];
         [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"accentBlue": @YES,
                               @"hideAds": @YES, @"hideSuggestions": @YES, @"hideThreads": @YES, @"hideFacebook": @YES,
-                              @"copyText": @YES, @"keychainFix": @YES, @"keepAwake": @NO,
+                              @"copyText": @YES, @"keychainFix": @YES, @"sideloadFix": @YES, @"keepAwake": @NO,
                               @"fastAnimations": @NO, @"noHaptics": @NO, @"hideMetaAI": @NO}];
     });
     return d;
@@ -60,7 +61,7 @@ void IOPrefSet(IOPref pref, BOOL value) {
 }
 
 BOOL IOPrefNeedsRestart(IOPref pref) {
-    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix || pref == IOPrefAccentBlue;
+    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix || pref == IOPrefSideloadFix || pref == IOPrefAccentBlue;
     // Hide ads / suggestions: lists update live, story and Reels insertion after a restart.
 }
 
@@ -85,6 +86,7 @@ NSString *IOPrefTitle(IOPref pref) {
         case IOPrefHideFacebook:   return @"Hide Facebook posts";
         case IOPrefCopyText:       return @"Copy any text";
         case IOPrefKeychainFix:    return @"Stay logged in";
+        case IOPrefSideloadFix:    return @"Sideload fix";
         case IOPrefKeepAwake:      return @"Keep screen awake";
         case IOPrefFastAnimations: return @"Faster animations";
         case IOPrefNoHaptics:      return @"No haptics";
@@ -105,6 +107,7 @@ NSString *IOPrefDetail(IOPref pref) {
         case IOPrefHideFacebook:   return @"Facebook and cross-posted units are removed";
         case IOPrefCopyText:       return @"Long-press with two fingers on a text to copy it";
         case IOPrefKeychainFix:    return @"Keychain fix for re-signed IPAs: no new login at each launch";
+        case IOPrefSideloadFix:    return @"Re-signed IPA seen as App Store, not as an expired beta";
         case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
         case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";
         case IOPrefNoHaptics:      return @"Turns off Instagram's vibrations";

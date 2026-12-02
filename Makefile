@@ -15,6 +15,7 @@ InstaBlue_FILES = \
 	Sources/Hooks/NoLiquidGlass.x \
 	Sources/Hooks/Extras.x \
 	Sources/Hooks/KeychainFix.m \
+	Sources/Hooks/SideloadFix.x \
 	Sources/Hooks/FeedFilter.x \
 	Sources/Hooks/AdInsertion.m \
 	Sources/Hooks/CopyText.x \

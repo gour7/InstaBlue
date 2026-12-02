@@ -60,6 +60,8 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 
 - **Stay logged in**: a keychain fix for re-signed IPAs, so Instagram no longer asks you to log in
   again at every launch. Does nothing when the original signature is kept (jailbreak).
+- **Sideload fix**: a re-signed App Store IPA is no longer taken for an expired TestFlight beta,
+  so Instagram stops showing its "update the beta" screen and closing after login.
 
 **Extras** (off by default, switch them on in the menu)
 
@@ -152,7 +154,8 @@ else in Instagram.
 | Instagram glass options (optional) | BOOL getters about Liquid Glass are forced to `NO`, and only on `IGDSLauncherConfig` (getters known from Instagram 457) and on classes whose own name contains `LiquidGlass`. A getter is only patched if the class implements it itself; nothing is ever forced to `YES`. |
 
 InstaBlue never modifies Instagram's `Info.plist`, never scans Instagram's configuration or
-experiment classes and never touches build, account or network logic. (Version 3.0.0 did patch
+experiment classes and never touches account or network logic (the optional *Sideload fix* below only changes what the
+app sees of its own receipt and provisioning profile). (Version 3.0.0 did patch
 the `Info.plist` in memory and scanned every configuration class; on a TestFlight build this
 made Instagram show its "update the beta" screen, so both were removed in 3.1.0.)
 
@@ -221,6 +224,20 @@ with or without tweaks).
 - With the original signature the prefixes match and requests go through untouched.
 - After installing, log in once more: the session is then kept across launches. The menu shows
   the detected team and how many requests were redirected.
+
+### Sideload fix
+
+Source: `Sources/Hooks/SideloadFix.x`.
+
+iOS gives every app installed outside the App Store a receipt URL ending in `sandboxReceipt`, the
+name TestFlight builds use, and a re-signed IPA carries an `embedded.mobileprovision` file that App
+Store builds never have. Instagram then takes a sideloaded App Store IPA for an expired beta: after
+login it shows its "update the beta" screen and closes (with or without tweaks).
+
+- `-[NSBundle appStoreReceiptURL]` keeps its folder but ends in `receipt` instead of `sandboxReceipt`.
+- Lookups of the main bundle's `embedded.mobileprovision` (`NSBundle`, `NSFileManager`, `NSData`)
+  answer "not found". Nothing is written or deleted on disk.
+- On by default; the menu shows how many checks were answered. Needs a restart.
 
 ### Extras
 
@@ -315,6 +332,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── NoLiquidGlass.x     # glass effects, Instagram Liquid Glass options
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
 │   │   ├── KeychainFix.m       # stay logged in with a re-signed IPA
+│   │   ├── SideloadFix.x       # re-signed IPA not taken for an expired beta
 │   │   ├── FeedFilter.x        # hide ads, suggestions, Threads, Facebook units
 │   │   ├── AdInsertion.m       # ads in stories and between Reels
 │   │   ├── CopyText.x          # two-finger long press copies text
@@ -347,7 +365,8 @@ make clean package FINALPACKAGE=1       # rootful .deb
 
 | Problem | What to do |
 |---|---|
-| Instagram shows a blocking screen (e.g. "update the beta") | Long-press with three fingers, tap **Turn everything off**, restart Instagram, then re-enable features one by one. Make sure you use 3.1.0 or later. |
+| Instagram shows "update the beta" and closes after login | Make sure *Sideload fix* is on (menu; it is turned off by *Turn everything off*), restart Instagram and log in again. Use an IPA of the App Store version, not of a TestFlight beta. |
+| Instagram shows another blocking screen | Long-press with three fingers, tap **Turn everything off**, restart Instagram, then re-enable features one by one. |
 | Instagram asks to log in at every launch | Make sure *Stay logged in* is on (menu), restart Instagram and log in once more. |
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
 | Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |

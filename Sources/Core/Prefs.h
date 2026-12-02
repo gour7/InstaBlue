@@ -12,6 +12,7 @@ typedef NS_ENUM(NSInteger, IOPref) {
     IOPrefHideFacebook,     // Facebook / cross-post units        (next refresh)
     IOPrefCopyText,         // two-finger long press copies text (live)
     IOPrefKeychainFix,      // stay logged in after re-signing   (restart to apply)
+    IOPrefSideloadFix,      // re-signed IPA not seen as a beta  (restart to apply)
     IOPrefKeepAwake,        // screen never auto-locks           (live)
     IOPrefFastAnimations,   // UI animations 1.5x faster         (live)
     IOPrefNoHaptics,        // Instagram's haptics off           (live)

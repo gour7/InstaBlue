@@ -3,6 +3,7 @@
 unsigned IOKeychainFixRewrites(void);
 unsigned IOFeedFilterRemoved(NSUInteger index);
 unsigned IOAdInsertionPatched(void);
+unsigned IOSideloadFixHidden(void);
 NSString *IOKeychainFixTeam(void);
 
 static BOOL sActive[IOModCount];
@@ -35,6 +36,7 @@ NSString *IOModTitle(IOMod mod) {
         case IOModGlassEffects:  return @"Glass effects";
         case IOModGlassSwitches: return @"Instagram glass switches";
         case IOModKeychainFix:   return @"Keychain fix";
+        case IOModSideloadFix:   return @"Sideload fix";
         case IOModAccent:        return @"Classic blue accent";
         case IOModFeedFilter:    return @"Feed filter";
         case IOModAdInsertion:   return @"Ad insertion off";
@@ -66,6 +68,8 @@ NSString *IOModDetail(IOMod mod) {
         case IOModFeedFilter:
             return [NSString stringWithFormat:@"Removed: %u ads · %u suggestions · %u Threads · %u Facebook",
                     IOFeedFilterRemoved(0), IOFeedFilterRemoved(1), IOFeedFilterRemoved(2), IOFeedFilterRemoved(3)];
+        case IOModSideloadFix:
+            return [NSString stringWithFormat:@"Seen as an App Store build · %u checks answered", IOSideloadFixHidden()];
         case IOModKeychainFix: {
             NSString *team = IOKeychainFixTeam();
             if (!team) return @"Waiting for Instagram's first keychain access";

@@ -23,6 +23,7 @@ typedef NS_ENUM(NSInteger, IOMod) {
     IOModCopyText,         // two-finger long press copies text
     // Sideloading
     IOModKeychainFix,      // keychain access groups of re-signed IPAs
+    IOModSideloadFix,      // receipt and provisioning profile look like an App Store build
     IOModCount
 };
 
