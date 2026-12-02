@@ -30,6 +30,21 @@ static inline BOOL IOIsBackgroundGray(CGFloat r, CGFloat g, CGFloat b) {
     return IOIsDarkNeutral(r, g, b, IOBackgroundMaxBrightness) || IOIsMetaDarkTeal(r, g, b);
 }
 
+// Instagram's indigo accent (#4A5DF6 buttons, #708DF7 links) -> classic Instagram blue (#0095F6).
+// Hue 222°–245°, saturated and bright enough to be an accent; brightness and relative saturation
+// are kept, so links stay lighter than buttons. Returns NO when the color is not an accent.
+static inline BOOL IOAccentToBlue(CGFloat *r, CGFloat *g, CGFloat *b) {
+    CGFloat mx = MAX(*r, MAX(*g, *b)), mn = MIN(*r, MIN(*g, *b)), d = mx - mn;
+    if (mx < 0.55 || d <= 0 || d / mx < 0.45 || *b != mx) return NO;   // blue must dominate
+    CGFloat h = 60.0 * (4.0 + (*r - *g) / d);                            // hue when blue is max
+    if (h < 222.0 || h > 245.0) return NO;
+    CGFloat s = MIN(1.0, (d / mx) / 0.70), v = mx;                       // #4A5DF6 (s=0.70) -> s=1
+    CGFloat H = 203.7 / 60.0, f = H - 3.0;                               // 203.7° lies in sector 3
+    CGFloat p = v * (1 - s), q = v * (1 - s * f);
+    *r = p; *g = q; *b = v;
+    return YES;
+}
+
 // Reads RGBA from a CGColor without allocating. Handles RGB and monochrome color spaces
 // (sRGB, extended sRGB, Display P3, gray); returns NO for anything else (patterns, CMYK...).
 static inline BOOL IOCGColorGetRGBA(CGColorRef color, CGFloat *r, CGFloat *g, CGFloat *b, CGFloat *a) {

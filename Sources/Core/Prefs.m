@@ -7,6 +7,12 @@ static NSString *IOPrefKey(IOPref pref) {
         case IOPrefTheme:          return @"theme";
         case IOPrefNoGlass:        return @"noGlass";
         case IOPrefGlassSwitches:  return @"glassSwitches";
+        case IOPrefAccentBlue:     return @"accentBlue";
+        case IOPrefHideAds:        return @"hideAds";
+        case IOPrefHideSuggestions:return @"hideSuggestions";
+        case IOPrefHideThreads:    return @"hideThreads";
+        case IOPrefHideFacebook:   return @"hideFacebook";
+        case IOPrefCopyText:       return @"copyText";
         case IOPrefKeychainFix:    return @"keychainFix";
         case IOPrefKeepAwake:      return @"keepAwake";
         case IOPrefFastAnimations: return @"fastAnimations";
@@ -21,7 +27,9 @@ static NSUserDefaults *IODefaults(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         d = [[NSUserDefaults alloc] initWithSuiteName:@"com.instablue.prefs"];
-        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"keychainFix": @YES, @"keepAwake": @NO,
+        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"accentBlue": @YES,
+                              @"hideAds": @YES, @"hideSuggestions": @YES, @"hideThreads": @YES, @"hideFacebook": @YES,
+                              @"copyText": @YES, @"keychainFix": @YES, @"keepAwake": @NO,
                               @"fastAnimations": @NO, @"noHaptics": @NO, @"hideMetaAI": @NO}];
     });
     return d;
@@ -52,7 +60,7 @@ void IOPrefSet(IOPref pref, BOOL value) {
 }
 
 BOOL IOPrefNeedsRestart(IOPref pref) {
-    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix;
+    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix || pref == IOPrefAccentBlue;
 }
 
 void IOPrefResetToDefaults(void) {
@@ -69,6 +77,12 @@ NSString *IOPrefTitle(IOPref pref) {
         case IOPrefTheme:          return @"Black theme";
         case IOPrefNoGlass:        return @"Liquid Glass off";
         case IOPrefGlassSwitches:  return @"Instagram glass switches";
+        case IOPrefAccentBlue:     return @"Classic blue accent";
+        case IOPrefHideAds:        return @"Hide ads";
+        case IOPrefHideSuggestions:return @"Hide suggestions";
+        case IOPrefHideThreads:    return @"Hide Threads";
+        case IOPrefHideFacebook:   return @"Hide Facebook posts";
+        case IOPrefCopyText:       return @"Copy any text";
         case IOPrefKeychainFix:    return @"Stay logged in";
         case IOPrefKeepAwake:      return @"Keep screen awake";
         case IOPrefFastAnimations: return @"Faster animations";
@@ -83,6 +97,12 @@ NSString *IOPrefDetail(IOPref pref) {
         case IOPrefTheme:          return @"Pure black #000000 instead of Instagram's blue-gray";
         case IOPrefNoGlass:        return @"Glass effects become a regular blur";
         case IOPrefGlassSwitches:  return @"Also turns off Instagram's own Liquid Glass options";
+        case IOPrefAccentBlue:     return @"Indigo buttons and links become Instagram's classic blue #0095F6";
+        case IOPrefHideAds:        return @"Sponsored posts and ad units are removed from feeds and lists";
+        case IOPrefHideSuggestions:return @"Suggested accounts and suggestion units are removed";
+        case IOPrefHideThreads:    return @"Threads posts and Threads promotions are removed";
+        case IOPrefHideFacebook:   return @"Facebook and cross-posted units are removed";
+        case IOPrefCopyText:       return @"Long-press with two fingers on a text to copy it";
         case IOPrefKeychainFix:    return @"Keychain fix for re-signed IPAs: no new login at each launch";
         case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
         case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";

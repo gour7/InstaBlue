@@ -1,7 +1,8 @@
-// Recolor at creation time: any near-neutral, very dark gray (Instagram's #0C1014 background
-// and its neighbours, plus the dark teal of Meta's Accounts Center) becomes pure black, alpha kept. This covers every screen, whatever path
-// the color takes to reach the screen. Buttons (#25292E) and elevated surfaces are brighter
-// than the threshold and are left alone.
+// Recolor at creation time, for every color whatever path it takes to reach the screen:
+//  - black theme: near-neutral very dark grays (Instagram's #0C1014 background, #191C1F sheets,
+//    and the dark teal of Meta's Accounts Center) become pure black, alpha kept;
+//  - classic blue accent: Instagram's indigo accent becomes the classic #0095F6 blue.
+// Buttons (#25292E, #2B3036) and other colors are left alone.
 #import <UIKit/UIKit.h>
 #import "../Core/IOEnv.h"
 #import <objc/runtime.h>
@@ -10,27 +11,38 @@
 #import "../Core/Prefs.h"
 #import "../Core/Mods.h"
 
-#define IO_DARK(r, g, b) IOIsBackgroundGray((r), (g), (b))
+static BOOL sBlack, sAccent;
+
+// Adjusts (r, g, b) in place; returns YES when the color changed.
+static inline BOOL IOAdjust(CGFloat *r, CGFloat *g, CGFloat *b) {
+    if (sBlack && IOIsBackgroundGray(*r, *g, *b)) { *r = *g = *b = 0; return YES; }
+    if (sAccent && IOAccentToBlue(r, g, b)) return YES;
+    return NO;
+}
 
 %group ColorCreation
 %hook UIColor
 + (UIColor *)colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 + (UIColor *)colorWithDisplayP3Red:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 + (UIColor *)colorWithWhite:(CGFloat)w alpha:(CGFloat)a {
-    return IO_DARK(w, w, w) ? %orig(0, a) : %orig;
+    return (sBlack && IOIsBackgroundGray(w, w, w)) ? %orig(0, a) : %orig;
 }
 - (UIColor *)initWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 - (UIColor *)initWithDisplayP3Red:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 - (UIColor *)initWithWhite:(CGFloat)w alpha:(CGFloat)a {
-    return IO_DARK(w, w, w) ? %orig(0, a) : %orig;
+    return (sBlack && IOIsBackgroundGray(w, w, w)) ? %orig(0, a) : %orig;
 }
 %end
 %end
@@ -40,13 +52,15 @@
 %group ColorCreationAlloc
 %hook IOColorAllocClass
 - (UIColor *)initWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 - (UIColor *)initWithDisplayP3Red:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
-    return IO_DARK(r, g, b) ? %orig(0, 0, 0, a) : %orig;
+    CGFloat R = r, G = g, B = b;
+    return IOAdjust(&R, &G, &B) ? %orig(R, G, B, a) : %orig;
 }
 - (UIColor *)initWithWhite:(CGFloat)w alpha:(CGFloat)a {
-    return IO_DARK(w, w, w) ? %orig(0, a) : %orig;
+    return (sBlack && IOIsBackgroundGray(w, w, w)) ? %orig(0, a) : %orig;
 }
 %end
 %end
@@ -64,9 +78,12 @@ static BOOL IOClassImplements(Class cls, SEL sel) {
     @autoreleasepool {
         if (!IOIsInstagramApp()) return;
         if (IOSafeModeLevel() != IOSafeLevelNormal) return;
-        if (!IOPrefGet(IOPrefTheme)) return;
+        sBlack  = IOPrefGet(IOPrefTheme);
+        sAccent = IOPrefGet(IOPrefAccentBlue);
+        if (!sBlack && !sAccent) return;
         %init(ColorCreation);
-        IOModMark(IOModColorCreation);
+        if (sBlack)  IOModMark(IOModColorCreation);
+        if (sAccent) IOModMark(IOModAccent);
         id probe = [UIColor alloc];
         Class allocClass = object_getClass(probe);
         probe = [probe initWithWhite:1.0 alpha:1.0];   // always initialized before release
