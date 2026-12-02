@@ -179,7 +179,7 @@ static NSString *IOSafeModeText(void) {
                 cell.textLabel.text = @"InstaBlue";
                 cell.detailTextLabel.text = @"Pure black theme, Liquid Glass off and more for Instagram";
             } else if (ip.row == 1) {
-                cell.textLabel.text = @"Made by userinda12";
+                cell.textLabel.text = @"Made by gour7";
                 cell.detailTextLabel.text = @"Built with Theos and Logos";
             } else {
                 cell.textLabel.text = @"Source code on GitHub";
