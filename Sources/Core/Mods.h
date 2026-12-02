@@ -16,10 +16,13 @@ typedef NS_ENUM(NSInteger, IOMod) {
     // Liquid Glass off
     IOModGlassEffects,     // UIGlassEffect -> blur
     IOModGlassSwitches,    // Instagram's own Liquid Glass switches
+    // Sideloading
+    IOModKeychainFix,      // keychain access groups of re-signed IPAs
     IOModCount
 };
 
 static const IOMod IOModFirstGlass = IOModGlassEffects;
+static const IOMod IOModFirstSideload = IOModKeychainFix;
 
 void IOModMark(IOMod mod);
 BOOL IOModIsActive(IOMod mod);

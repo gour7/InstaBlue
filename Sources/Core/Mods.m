@@ -1,5 +1,8 @@
 #import "Mods.h"
 
+unsigned IOKeychainFixRewrites(void);
+NSString *IOKeychainFixTeam(void);
+
 static BOOL sActive[IOModCount];
 static NSUInteger sCount[IOModCount];
 
@@ -29,6 +32,7 @@ NSString *IOModTitle(IOMod mod) {
         case IOModCardOutline:   return @"Card outlines";
         case IOModGlassEffects:  return @"Glass effects";
         case IOModGlassSwitches: return @"Instagram glass switches";
+        case IOModKeychainFix:   return @"Keychain fix";
         default:                 return @"";
     }
 }
@@ -48,6 +52,13 @@ NSString *IOModDetail(IOMod mod) {
         case IOModGlassEffects:  return @"Glass effects become a regular blur";
         case IOModGlassSwitches:
             return [NSString stringWithFormat:@"%lu Liquid Glass options turned off", (unsigned long)sCount[mod]];
+        case IOModKeychainFix: {
+            NSString *team = IOKeychainFixTeam();
+            if (!team) return @"Waiting for Instagram's first keychain access";
+            unsigned n = IOKeychainFixRewrites();
+            return n ? [NSString stringWithFormat:@"Team %@ · %u keychain requests redirected", team, n]
+                     : [NSString stringWithFormat:@"Team %@ · nothing to redirect (original signature)", team];
+        }
         default:                 return @"";
     }
 }

@@ -47,6 +47,11 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 - **Glass effects** become a regular blur.
 - **Instagram's own Liquid Glass options** are turned off (can be switched off separately).
 
+**Sideloading**
+
+- **Stay logged in**: a keychain fix for re-signed IPAs, so Instagram no longer asks you to log in
+  again at every launch. Does nothing when the original signature is kept (jailbreak).
+
 **Extras** (off by default, switch them on in the menu)
 
 - **Keep screen awake** while Instagram is open, even after a video ends.
@@ -142,6 +147,24 @@ experiment classes and never touches build, account or network logic. (Version 3
 the `Info.plist` in memory and scanned every configuration class; on a TestFlight build this
 made Instagram show its "update the beta" screen, so both were removed in 3.1.0.)
 
+### Stay logged in (keychain fix)
+
+Source: `Sources/Hooks/KeychainFix.m`, `Sources/Core/IORebind.m`.
+
+Instagram stores its session in the keychain under access groups of Meta's team. A re-signed IPA
+runs under your team, so those groups are not in its entitlements: every keychain read or write
+fails and Instagram asks you to log in again at each launch (this happens with any re-signed IPA,
+with or without tweaks).
+
+- InstaBlue reads the app's own team prefix once, from a throw-away probe item.
+- `SecItemAdd`, `SecItemCopyMatching`, `SecItemUpdate` and `SecItemDelete` are rebound in
+  Instagram's own binaries only (a small symbol-rebinding routine, Security has no Objective-C
+  entry point). When a request names an access group of **another** team, that group is removed
+  so iOS uses the app's default group.
+- With the original signature the prefixes match and requests go through untouched.
+- After installing, log in once more: the session is then kept across launches. The menu shows
+  the detected team and how many requests were redirected.
+
 ### Extras
 
 Source: `Sources/Hooks/Extras.x`. They only rely on public UIKit behaviour.
@@ -167,10 +190,11 @@ Two ways to open the InstaBlue sheet (with a light haptic tap):
 | Section | Content |
 |---|---|
 | Status | InstaBlue version, Instagram version (green when tested, orange with a warning otherwise), safe-mode state |
-| Features | A switch for each feature: black theme, Liquid Glass off, Instagram glass options, keep screen awake, faster animations, no haptics, hide Meta AI |
+| Features | A switch for each feature: black theme, Liquid Glass off, Instagram glass options, stay logged in, keep screen awake, faster animations, no haptics, hide Meta AI |
 | Black theme · active hooks | Every theme hook group, with a check mark when it is actually installed on this device |
 | Recovery | *Turn everything off* (every feature off, restart Instagram) and *Reset to defaults* |
 | Liquid Glass off · active hooks | Glass effects, and how many Instagram glass options were turned off |
+| Sideloading · active hooks | Keychain fix status: detected team and number of redirected keychain requests |
 | Credits | Author, tools, link to this repository |
 
 The Home tab is detected structurally (first fifth of the bottom tab bar, last fifth in
@@ -232,6 +256,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │   │   ├── Messages.x          # direct messages
 │   │   ├── NoLiquidGlass.x     # glass effects, Instagram Liquid Glass options
 │   │   ├── Extras.x            # keep awake, faster animations, no haptics, hide Meta AI
+│   │   ├── KeychainFix.m       # stay logged in with a re-signed IPA
 │   │   └── Menu.x              # four taps on Home open the menu
 │   ├── Menu/
 │   │   └── ModsMenu.{h,m}      # the InstaBlue sheet (status, feature switches, hooks, credits)
@@ -242,6 +267,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 │       ├── Prefs.{h,m}         # feature switches (com.instablue.prefs)
 │       ├── Extras.h            # helpers shared with the extras
 │       ├── IOEnv.h             # main-app-only check
+│       ├── IORebind.{h,m}      # C-function rebinding (used by the keychain fix)
 │       └── SafeMode.{h,m}      # crash-loop protection
 ├── InstaBlue.plist             # injection filter (com.burbn.instagram)
 ├── control                     # package metadata and version
@@ -261,6 +287,7 @@ make clean package FINALPACKAGE=1       # rootful .deb
 | Problem | What to do |
 |---|---|
 | Instagram shows a blocking screen (e.g. "update the beta") | Long-press with three fingers, tap **Turn everything off**, restart Instagram, then re-enable features one by one. Make sure you use 3.1.0 or later. |
+| Instagram asks to log in at every launch | Make sure *Stay logged in* is on (menu), restart Instagram and log in once more. |
 | Instagram crashes on launch | Relaunch it twice: safe mode kicks in. Then send the crash report (Settings → Privacy & Security → Analytics & Improvements → Analytics Data → `Instagram…`). |
 | Some screen is still gray or glassy | Open an issue with a screenshot of that screen. |
 | The menu does not open | Tap Home four times quickly; check the Instagram version shown once it opens. |

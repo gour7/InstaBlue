@@ -14,10 +14,12 @@ InstaBlue_FILES = \
 	Sources/Hooks/Menu.x \
 	Sources/Hooks/NoLiquidGlass.x \
 	Sources/Hooks/Extras.x \
+	Sources/Hooks/KeychainFix.m \
 	Sources/Core/OLEDManager.m \
 	Sources/Core/SafeMode.m \
 	Sources/Core/Mods.m \
 	Sources/Core/Prefs.m \
+	Sources/Core/IORebind.m \
 	Sources/Menu/ModsMenu.m
 
 IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
@@ -25,7 +27,7 @@ IO_VERSION := $(shell grep '^Version:' control | cut -d' ' -f2)
 InstaBlue_CFLAGS = -fobjc-arc -fno-modules -fvisibility=hidden -Wno-deprecated-declarations -Wno-unused-function \
 	-DIO_VERSION='"$(IO_VERSION)"'
 InstaBlue_LDFLAGS = -Wl,-dead_strip
-InstaBlue_FRAMEWORKS = UIKit Foundation QuartzCore
+InstaBlue_FRAMEWORKS = UIKit Foundation QuartzCore Security
 
 # Clang modules are off: parallel builds could race on the shared module cache ("signature
 # mismatch"), and the sources only use #import.

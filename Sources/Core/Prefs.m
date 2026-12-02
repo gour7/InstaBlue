@@ -7,6 +7,7 @@ static NSString *IOPrefKey(IOPref pref) {
         case IOPrefTheme:          return @"theme";
         case IOPrefNoGlass:        return @"noGlass";
         case IOPrefGlassSwitches:  return @"glassSwitches";
+        case IOPrefKeychainFix:    return @"keychainFix";
         case IOPrefKeepAwake:      return @"keepAwake";
         case IOPrefFastAnimations: return @"fastAnimations";
         case IOPrefNoHaptics:      return @"noHaptics";
@@ -20,7 +21,7 @@ static NSUserDefaults *IODefaults(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         d = [[NSUserDefaults alloc] initWithSuiteName:@"com.instablue.prefs"];
-        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"keepAwake": @NO,
+        [d registerDefaults:@{@"theme": @YES, @"noGlass": @YES, @"glassSwitches": @YES, @"keychainFix": @YES, @"keepAwake": @NO,
                               @"fastAnimations": @NO, @"noHaptics": @NO, @"hideMetaAI": @NO}];
     });
     return d;
@@ -51,7 +52,7 @@ void IOPrefSet(IOPref pref, BOOL value) {
 }
 
 BOOL IOPrefNeedsRestart(IOPref pref) {
-    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches;
+    return pref == IOPrefTheme || pref == IOPrefNoGlass || pref == IOPrefGlassSwitches || pref == IOPrefKeychainFix;
 }
 
 void IOPrefResetToDefaults(void) {
@@ -68,6 +69,7 @@ NSString *IOPrefTitle(IOPref pref) {
         case IOPrefTheme:          return @"Black theme";
         case IOPrefNoGlass:        return @"Liquid Glass off";
         case IOPrefGlassSwitches:  return @"Instagram glass switches";
+        case IOPrefKeychainFix:    return @"Stay logged in";
         case IOPrefKeepAwake:      return @"Keep screen awake";
         case IOPrefFastAnimations: return @"Faster animations";
         case IOPrefNoHaptics:      return @"No haptics";
@@ -81,6 +83,7 @@ NSString *IOPrefDetail(IOPref pref) {
         case IOPrefTheme:          return @"Pure black #000000 instead of Instagram's blue-gray";
         case IOPrefNoGlass:        return @"Glass effects become a regular blur";
         case IOPrefGlassSwitches:  return @"Also turns off Instagram's own Liquid Glass options";
+        case IOPrefKeychainFix:    return @"Keychain fix for re-signed IPAs: no new login at each launch";
         case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
         case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";
         case IOPrefNoHaptics:      return @"Turns off Instagram's vibrations";

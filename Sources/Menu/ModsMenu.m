@@ -13,7 +13,7 @@ static NSString *const kRepoURL = @"https://github.com/userinda12/InstaBlue";
 static NSString *const kTestedInstagram = @"457.";
 
 typedef NS_ENUM(NSInteger, IOSection) {
-    IOSectionStatus, IOSectionFeatures, IOSectionRecovery, IOSectionTheme, IOSectionGlass, IOSectionCredits, IOSectionCount
+    IOSectionStatus, IOSectionFeatures, IOSectionRecovery, IOSectionTheme, IOSectionGlass, IOSectionSideload, IOSectionCredits, IOSectionCount
 };
 
 static NSString *IOInstagramVersion(void) {
@@ -61,7 +61,8 @@ static NSString *IOSafeModeText(void) {
         case IOSectionFeatures: return IOPrefCount;
         case IOSectionRecovery: return 2;
         case IOSectionTheme:    return IOModFirstGlass;
-        case IOSectionGlass:    return IOModCount - IOModFirstGlass;
+        case IOSectionGlass:    return IOModFirstSideload - IOModFirstGlass;
+        case IOSectionSideload: return IOModCount - IOModFirstSideload;
         case IOSectionCredits:  return 3;
         default:                return 0;
     }
@@ -74,6 +75,7 @@ static NSString *IOSafeModeText(void) {
         case IOSectionRecovery: return @"Recovery";
         case IOSectionTheme:    return @"Black theme · active hooks";
         case IOSectionGlass:    return @"Liquid Glass off · active hooks";
+        case IOSectionSideload: return @"Sideloading · active hooks";
         case IOSectionCredits:  return @"Credits";
         default:                return nil;
     }
@@ -155,8 +157,10 @@ static NSString *IOSafeModeText(void) {
             return cell;
         }
         case IOSectionTheme:
-        case IOSectionGlass: {
-            IOMod mod = (IOMod)(ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
+        case IOSectionGlass:
+        case IOSectionSideload: {
+            IOMod mod = (IOMod)(ip.section == IOSectionSideload ? IOModFirstSideload + ip.row
+                              : ip.section == IOSectionGlass ? IOModFirstGlass + ip.row : ip.row);
             BOOL on = IOModIsActive(mod);
             UITableViewCell *cell = [self cellWithStyle:UITableViewCellStyleSubtitle];
             cell.textLabel.text = IOModTitle(mod);
