@@ -107,7 +107,7 @@ NSString *IOPrefDetail(IOPref pref) {
         case IOPrefHideFacebook:   return @"Facebook and cross-posted units are removed";
         case IOPrefCopyText:       return @"Long-press with two fingers on a text to copy it";
         case IOPrefKeychainFix:    return @"Keychain fix for re-signed IPAs: no new login at each launch";
-        case IOPrefSideloadFix:    return @"Re-signed IPA seen as App Store, not as an expired beta";
+        case IOPrefSideloadFix:    return @"Re-signed IPA seen as App Store; missing app groups replaced";
         case IOPrefKeepAwake:      return @"The screen never auto-locks while Instagram is open";
         case IOPrefFastAnimations: return @"Transitions and animations play 1.5x faster";
         case IOPrefNoHaptics:      return @"Turns off Instagram's vibrations";

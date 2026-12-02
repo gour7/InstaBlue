@@ -10,8 +10,13 @@
 // "update the beta" screen and closes.
 //
 // Fix: the receipt URL keeps its folder but ends in "receipt", and lookups of the main bundle's
-// embedded.mobileprovision answer "not found". Nothing is written to disk, nothing else is
-// changed: no Info.plist, configuration, account or network logic.
+// embedded.mobileprovision answer "not found". Nothing else is changed: no Info.plist,
+// configuration, account or network logic.
+//
+// App groups: Instagram shares files with its extensions in Meta's app group containers. A
+// re-signed IPA usually does not get those groups, so iOS answers nil and Instagram crashes
+// when it writes there (typically right after login). When iOS has no container for a group,
+// a private folder inside the app's own Library is returned instead.
 #import <Foundation/Foundation.h>
 #import "../Core/IOEnv.h"
 #import "../Core/SafeMode.h"
@@ -19,6 +24,7 @@
 #import "../Core/Mods.h"
 
 static unsigned sHidden;   // lookups answered as App Store
+static unsigned sGroups;   // app group containers replaced by a private folder
 
 static BOOL IOIsProvisionName(NSString *name, NSString *ext) {
     if (![name isKindOfClass:[NSString class]]) return NO;
@@ -66,6 +72,18 @@ static BOOL IOIsProvisionPath(NSString *path) {
     if (IOIsProvisionPath(path)) return nil;
     return %orig;
 }
+- (NSURL *)containerURLForSecurityApplicationGroupIdentifier:(NSString *)groupIdentifier {
+    NSURL *url = %orig;
+    if (url || ![groupIdentifier isKindOfClass:[NSString class]] || !groupIdentifier.length) return url;
+    NSString *safe = [[groupIdentifier componentsSeparatedByString:@"/"] componentsJoinedByString:@"_"];
+    NSURL *library = [self URLsForDirectory:NSLibraryDirectory inDomains:NSUserDomainMask].firstObject;
+    if (!library) return nil;
+    NSURL *dir = [[library URLByAppendingPathComponent:@"InstaBlueAppGroups" isDirectory:YES]
+                  URLByAppendingPathComponent:safe isDirectory:YES];
+    [self createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:NULL];
+    sGroups++;
+    return dir;
+}
 %end
 
 %hook NSData
@@ -96,6 +114,7 @@ static BOOL IOIsProvisionPath(NSString *path) {
 %end // SideloadFix
 
 unsigned IOSideloadFixHidden(void) { return sHidden; }
+unsigned IOSideloadFixGroups(void) { return sGroups; }
 
 %ctor {
     @autoreleasepool {

@@ -61,7 +61,8 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 - **Stay logged in**: a keychain fix for re-signed IPAs, so Instagram no longer asks you to log in
   again at every launch. Does nothing when the original signature is kept (jailbreak).
 - **Sideload fix**: a re-signed App Store IPA is no longer taken for an expired TestFlight beta,
-  so Instagram stops showing its "update the beta" screen and closing after login.
+  so Instagram stops showing its "update the beta" screen and closing after login. Missing app
+  group folders are replaced by a private one, so Instagram does not crash after login.
 
 **Extras** (off by default, switch them on in the menu)
 
@@ -237,7 +238,12 @@ login it shows its "update the beta" screen and closes (with or without tweaks).
 - `-[NSBundle appStoreReceiptURL]` keeps its folder but ends in `receipt` instead of `sandboxReceipt`.
 - Lookups of the main bundle's `embedded.mobileprovision` (`NSBundle`, `NSFileManager`, `NSData`)
   answer "not found". Nothing is written or deleted on disk.
-- On by default; the menu shows how many checks were answered. Needs a restart.
+- `-[NSFileManager containerURLForSecurityApplicationGroupIdentifier:]`: when iOS has no
+  container for one of Meta's app groups (the re-signed app does not own it), a folder in the
+  app's own `Library/InstaBlueAppGroups/` is returned instead of nil, which Instagram does not
+  expect and crashes on.
+- On by default; the menu shows how many checks were answered and app groups replaced. Needs a
+  restart.
 
 ### Extras
 
