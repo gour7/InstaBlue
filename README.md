@@ -8,8 +8,8 @@ Instagram's dark mode is a dark blue-gray (`#0C1014`). InstaBlue turns it into t
 so OLED pixels switch off, brings back classic bars and buttons instead of Liquid Glass, and adds a
 few small comforts. One dylib, sensible defaults, every feature switchable from an in-app menu.
 
-[![Build](https://github.com/userinda12/InstaBlue/actions/workflows/build.yml/badge.svg)](https://github.com/userinda12/InstaBlue/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/userinda12/InstaBlue?filter=v*&label=release)](https://github.com/userinda12/InstaBlue/releases/latest)
+[![Build](https://github.com/gour7/InstaBlue/actions/workflows/build.yml/badge.svg)](https://github.com/gour7/InstaBlue/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/gour7/InstaBlue?filter=v*&label=release)](https://github.com/gour7/InstaBlue/releases/latest)
 
 </div>
 
@@ -91,7 +91,7 @@ you when your Instagram version has not been tested.
 
 ## Installation
 
-Download the files from the [latest release](https://github.com/userinda12/InstaBlue/releases/latest).
+Download the files from the [latest release](https://github.com/gour7/InstaBlue/releases/latest).
 
 | File | Use |
 |---|---|
