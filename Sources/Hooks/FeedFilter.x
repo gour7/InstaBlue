@@ -31,20 +31,24 @@ static BOOL IOIsFeedUnitWord(const char *n) {
            strstr(n, "FeedItem") || strstr(n, "Unit") || strstr(n, "Card") || strstr(n, "Promo");
 }
 
-// Rules checked against Instagram 457's ~60 000 class names: ads 83 classes, suggestions 276,
+// Rules checked against Instagram 457's ~60 000 class names: ads 89 classes, suggestions 279,
 // Threads 85 (Threads / "Barcelona" feed units and upsells only), Facebook 74 (cross-posting and
 // Facebook upsells only; account, audience and privacy models are never matched).
 static IOUnit IOUnitForClassName(const char *n) {
     if ((strstr(n, "Threads") || strstr(n, "Barcelona")) && IOIsFeedUnitWord(n) && !strstr(n, "IGDirect"))
         return IOUnitThreads;
     if ((strncmp(n, "IGAd", 4) == 0 && n[4] >= 'A' && n[4] <= 'Z' &&
-         (strstr(n, "Item") || strstr(n, "Wrapper"))) || strstr(n, "Sponsored"))
+         (strstr(n, "Item") || strstr(n, "Wrapper"))) || strstr(n, "Sponsored") ||
+        // Reels ("Sundial") ad units: mid-cards, multi-ads cells, ad-for-ad sections.
+        (strstr(n, "SundialAd") && (strstr(n, "ItemModel") || strstr(n, "CellModel") || strstr(n, "Ad4Ad"))))
         return IOUnitAd;
     if ((strstr(n, "Facebook") || strstr(n, "FBXPost") || strstr(n, "Crosspost") || strstr(n, "CrossPost") ||
          strstr(n, "Xposting")) && IOIsFeedUnitWord(n) &&
         !strstr(n, "Audience") && !strstr(n, "Destination") && !strstr(n, "Privacy") && !strstr(n, "Setting"))
         return IOUnitFacebook;
-    if (strstr(n, "Netego") || strstr(n, "SuggestedUser") || strstr(n, "SuggestedAccount"))
+    if (strstr(n, "Netego") || strstr(n, "SuggestedUser") || strstr(n, "SuggestedAccount") ||
+        // "Suggested for you" on profiles: Instagram calls it profile chaining.
+        (strstr(n, "Chaining") && strstr(n, "Model") && (strstr(n, "Profile") || strstr(n, "User"))))
         return IOUnitSuggestion;
     return IOUnitNone;
 }
