@@ -5,6 +5,7 @@ typedef NS_ENUM(NSInteger, IOPref) {
     IOPrefTheme = 0,        // pure black theme                 (restart to apply)
     IOPrefNoGlass,          // Liquid Glass off                  (restart to apply)
     IOPrefGlassSwitches,    // also turn off Instagram's own glass switches (restart)
+    IOPrefKeychainFix,      // stay logged in after re-signing   (restart to apply)
     IOPrefKeepAwake,        // screen never auto-locks           (live)
     IOPrefFastAnimations,   // UI animations 1.5x faster         (live)
     IOPrefNoHaptics,        // Instagram's haptics off           (live)
