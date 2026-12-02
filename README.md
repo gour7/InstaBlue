@@ -28,6 +28,7 @@ few small comforts. One dylib, sensible defaults, every feature switchable from 
 - [Project layout](#project-layout)
 - [Releasing](#releasing)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 - [Disclaimer](#disclaimer)
 
 ## Features
@@ -168,13 +169,16 @@ Objects are recognised by their class name, with rules checked against Instagram
 
 | Switch | Matches | Classes |
 |---|---|---|
-| Hide ads | `IGAd…Item` / `IGAd…Wrapper` models, anything `…Sponsored…`, models whose `isSponsored` / `isAd` getter returns YES | 83 |
-| Hide suggestions | `…Netego…` units (Instagram's name for injected suggestion units), `…SuggestedUser…`, `…SuggestedAccount…` | 276 |
+| Hide ads | `IGAd…Item` / `IGAd…Wrapper` models, anything `…Sponsored…`, Reels ad units (`IGSundialAds…ItemModel` / `…CellModel`, ad-for-ad), models whose `isSponsored` / `isAd` getter returns YES | 88 |
+| Hide suggestions | `…Netego…` units (Instagram's name for injected suggestion units), `…SuggestedUser…`, `…SuggestedAccount…`, *Suggested for you* on profiles (`IGProfileChainingModel`, `IGUserChaining…`) | 281 |
 | Hide Threads | Threads / Barcelona feed units, cards and upsells | 85 |
 | Hide Facebook posts | Facebook cross-posting and Facebook promotion units (never account, audience or privacy models) | 74 |
 
 Changes apply the next time a list refreshes; the menu shows how many objects each switch removed.
-Suggested *posts* that use the same model as regular posts cannot be told apart and stay.
+
+Coverage: home feed, profiles, search, Reels and the other screens built with IGListKit. Suggested
+*posts* that use the same model as regular posts cannot be told apart and stay; story ads are shown
+by the story viewer, which does not go through these lists, and are not covered.
 
 ### Classic blue accent and copy text
 
@@ -336,6 +340,11 @@ make clean package FINALPACKAGE=1       # rootful .deb
 | The feed looks wrong after hiding units | Turn the matching *Hide…* switch off in the menu and send a screenshot in an issue. |
 | A feature switch has no effect | The black theme and Liquid Glass switches need an Instagram restart; Hide Meta AI applies to screens opened afterwards. |
 | Nothing changes at all | Check that the dylib was injected into the IPA you installed, and that it matches the device architecture (arm64). |
+
+## License
+
+InstaBlue's source code is released under the [MIT License](LICENSE). It covers this repository's
+code only, not Instagram.
 
 ## Disclaimer
 
